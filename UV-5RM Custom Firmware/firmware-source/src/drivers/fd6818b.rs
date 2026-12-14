@@ -232,10 +232,6 @@ const REG_PA: u8 = 0x36;
 /// PACTL disabled, gain forced to the UHF word (don't-care while gated
 /// off).
 const PA_OFF_VALUE: u16 = 0x007F;
-/// PACTL on (bit7) + BK4829's UHF driver gain (bit[5:0] = 0x22).
-const PA_GAIN_UHF: u16 = 0x00A2;
-/// PACTL on (bit7) + BK4829's VHF driver gain (bit[5:0] = 0x08).
-const PA_GAIN_VHF: u16 = 0x0088;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 #[allow(dead_code)] // power-level selection not yet exercised by the plain-FM smoke test
@@ -346,24 +342,7 @@ const REG_AF_RX_3K: u8 = 0x75;
 const REG_AF_RX_300_D1: u8 = 0x54;
 const REG_AF_RX_300_D2: u8 = 0x55;
 
-/// REG 0x2B: AF filter enables. RX path lives in the high bits, TX path in
-/// the low bits; every bit is "1 = disable that filter":
-///
-/// | bit | filter                  |
-/// |-----|-------------------------|
-/// | 10  | AF Rx 300 Hz high-pass  |
-/// |  9  | AF Rx 3 kHz low-pass    |
-/// |  8  | AF Rx de-emphasis       |
-/// |  2  | AF Tx 300 Hz high-pass  |
-/// |  1  | AF Tx LPF1              |
-/// |  0  | AF Tx pre-emphasis      |
-const REG_AF_FILTER: u8 = 0x2B;
 
-/// 0x0000 = stock (all filters + de-emphasis on)
-/// 0x0300 = disable Rx de-emphasis + Rx 3kHz LPF
-/// 0x0500 = disable Rx de-emphasis + Rx 300Hz HPF
-/// 0x0400 = disable Rx 300Hz HPF only
-const AF_FILTER_RX_VALUE: u16 = 0x0300;
 
 /// REG 0x47: audio-out routing. Base value 0x6040 ORed with one of the
 /// state bitfields below -- confirmed against the *stock* K6/5RH firmware's
@@ -433,11 +412,6 @@ pub enum Modulation {
     Fm,
     Am,
     Usb,
-    /// CW: RX demodulates as USB (beat tone), TX is a bare keyed carrier.
-    Cw,
-    /// CW-over-FM: RX/TX both plain FM, sidetone is what actually
-    /// modulates the carrier
-    Cwf,
 }
 
 /// A tone auto-detected off air by the hardware decoder
@@ -1042,8 +1016,8 @@ impl<'a> Fd6818<'a> {
         if state == AfOutState::RxAudio {
             match modulation {
                 Modulation::Am => af_out |= AM_AF_OUT_BIT,
-                Modulation::Usb | Modulation::Cw => af_out |= USB_AF_OUT_BIT,
-                Modulation::Fm | Modulation::Cwf => {}
+                Modulation::Usb => af_out |= USB_AF_OUT_BIT,
+                Modulation::Fm => {}
             }
         }
         self.write_reg(syst, REG_AF_OUT, af_out);
@@ -1068,7 +1042,7 @@ impl<'a> Fd6818<'a> {
         syst: &mut SYST,
         modulation: Modulation,
     ) {
-        let if_sel = if matches!(modulation, Modulation::Usb | Modulation::Cw) {
+        let if_sel = if modulation == Modulation::Usb {
             IF_SEL_ZERO
         } else {
             IF_SEL_8K46
@@ -1077,7 +1051,7 @@ impl<'a> Fd6818<'a> {
 
         let afc_disable = self.read_reg(syst, REG_AFC_DISABLE);
         let afc_disable =
-            if !matches!(modulation, Modulation::Fm | Modulation::Cwf) {
+            if modulation != Modulation::Fm {
                 afc_disable | AFC_DISABLE_BIT
             } else {
                 afc_disable & !AFC_DISABLE_BIT

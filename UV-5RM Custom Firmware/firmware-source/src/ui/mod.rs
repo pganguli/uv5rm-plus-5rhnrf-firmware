@@ -22,18 +22,6 @@ use embedded_graphics::primitives::{PrimitiveStyle, Rectangle};
 pub(crate) const SCREEN_W: i32 = crate::drivers::st7735::WIDTH as i32;
 pub(crate) const SCREEN_H: i32 = crate::drivers::st7735::HEIGHT as i32;
 
-pub(crate) fn draw_boot_logo(
-    display: &mut Display<'_>,
-    app: &mut app::App<'_>,
-) {
-    backdrop::draw_image(
-        display.as_draw_target(),
-        &mut |addr, buf| app.storage_mut().read_raw(addr, buf),
-        0,
-        SCREEN_H,
-        false,
-    );
-}
 
 pub(crate) fn clear_strip<D>(lcd: &mut D, y: i32, h: i32)
 where

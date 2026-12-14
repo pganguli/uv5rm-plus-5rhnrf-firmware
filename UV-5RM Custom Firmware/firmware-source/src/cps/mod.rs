@@ -15,9 +15,6 @@ const ACK: u8 = 0x06;
 const IDLE_TIMEOUT_MS: u32 = 2000;
 const MAX_CHANNEL_NUM: u16 = 999;
 
-const SAT_TABLE_BASE: u32 = addr::OVERLAY_DATA_ADDR;
-/// 20 records * 256 bytes, spanning two 4KB sectors.
-const SAT_TABLE_SIZE: u32 = 5120;
 
 pub struct HandshakeDetector {
     matched: usize,
@@ -216,9 +213,6 @@ fn is_contact_addr(logical: u32) -> bool {
         && (logical - base).is_multiple_of(addr::CONTACT_SIZE)
 }
 
-fn contact_index(logical: u32) -> u8 {
-    ((logical - addr::DTMF_CODE_ADDR) / addr::CONTACT_SIZE) as u8
-}
 
 /// Where an image command reads or writes: the boot logo or the background.
 fn image_base(cmd: u8) -> u32 {
@@ -325,27 +319,6 @@ fn handle_app_write(
     send_response(frame::CMD_APP_WRITE, wire_addr, &[]);
 }
 
-fn handle_sat_write(app: &mut App<'_>, wire_addr: u16, data: &[u8]) {
-    let offset = wire_addr as u32;
-    let ok = offset.is_multiple_of(frame::SAT_CHUNK)
-        && data.len() == frame::SAT_CHUNK as usize
-        && offset + frame::SAT_CHUNK <= SAT_TABLE_SIZE;
-    if !ok {
-        send_error(wire_addr, frame::ERR_BAD_ADDR);
-        return;
-    }
-    if offset == 0 {
-        let storage = app.storage_mut();
-        let mut sector = SAT_TABLE_BASE;
-        let end = SAT_TABLE_BASE + SAT_TABLE_SIZE;
-        while sector < end {
-            storage.norflash.erase_sector(sector);
-            sector += SECTOR_SIZE;
-        }
-    }
-    app.storage_mut().write_raw(SAT_TABLE_BASE + offset, data);
-    send_response(frame::CMD_SAT_WRITE, wire_addr, &[]);
-}
 
 const FLASH_CHIP_SIZE: u32 = 0x20_0000;
 const FLASH_RAW_CHUNK: u32 = 64;

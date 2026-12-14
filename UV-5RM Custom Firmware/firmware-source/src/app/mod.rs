@@ -24,7 +24,6 @@ use crate::device::storage::Storage;
 use crate::flash_map::{self, addr};
 use cortex_m::peripheral::SYST;
 
-pub const FIRMWARE_VERSION: &str = env!("GIT_VERSION");
 
 const STEP_LIST_DECI_HZ: [u32; 9] =
     [250, 500, 625, 1000, 1250, 2000, 2500, 5000, 10000];
@@ -490,9 +489,6 @@ impl<'a> App<'a> {
         self.ps_cycle_ticks = 0;
     }
 
-    fn reset_power_save(&mut self, syst: &mut SYST) {
-        self.note_power_save_activity(syst);
-    }
 
     pub fn power_save_is_asleep(&self) -> bool {
         self.ps_asleep

@@ -15,19 +15,15 @@ const DIM: Rgb565 = Rgb565::new(13, 26, 13);
 const ACTIVE: Rgb565 = Rgb565::new(31, 50, 0);
 const ALERT: Rgb565 = Rgb565::new(31, 8, 4);
 
-struct ModeSource<'a, 'b> {
+struct ModeSource {
     current: usize,
-    app: &'a mut app::App<'b>,
 }
 
-impl<'a, 'b> ListSource for ModeSource<'a, 'b> {
+impl ListSource for ModeSource {
     fn row_count(&mut self) -> usize {
         modes_table().len()
     }
 
-    fn read_flash(&mut self, addr: u32, buf: &mut [u8]) {
-        self.app.storage_mut().read_raw(addr, buf);
-    }
 
     fn label(&mut self, index: usize, w: &mut dyn core::fmt::Write) {
         let _ = w.write_str(modes_table()[index].name);
@@ -50,7 +46,6 @@ where
     let index = app.mode_menu_index();
     let mut source = ModeSource {
         current: app.chan_mode_index(),
-        app,
     };
     draw_list(lcd, "MODE", &mut source, index, false, cache);
 }

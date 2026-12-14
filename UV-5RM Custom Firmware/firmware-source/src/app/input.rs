@@ -17,17 +17,11 @@ impl<const N: usize> DigitInput<N> {
     pub(crate) fn is_empty(&self) -> bool {
         self.len == 0
     }
-    pub(crate) fn is_full(&self) -> bool {
-        self.len == N
-    }
     pub(crate) fn push(&mut self, digit: u8) {
         if self.len < N {
             self.digits[self.len] = digit;
             self.len += 1;
         }
-    }
-    pub(crate) fn backspace(&mut self) {
-        self.len = self.len.saturating_sub(1);
     }
     /// Decimal value of only the digits entered so far (no zero-padding).
     /// For a 6-digit input with len=3 and digits [4,3,9,…], returns 439.

@@ -179,8 +179,7 @@ pub(super) fn toggle_modulation(app: &mut App, syst: &mut SYST) {
     s.cfg.modulation = match s.cfg.modulation {
         Modulation::Fm => Modulation::Am,
         Modulation::Am => Modulation::Usb,
-        // no cw and cwf here
-        Modulation::Usb | Modulation::Cw | Modulation::Cwf => Modulation::Fm,
+        Modulation::Usb => Modulation::Fm,
     };
     sync_watching_to_master(app, syst);
 }

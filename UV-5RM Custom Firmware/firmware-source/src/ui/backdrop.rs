@@ -59,17 +59,6 @@ pub(crate) fn draw_backdrop<D>(
     paint_image(lcd, read, BOOT_LOGO_ADDR, 0, y, SCREEN_W, h, 1);
 }
 
-pub(super) fn draw_image<D>(
-    lcd: &mut D,
-    read: &mut dyn FnMut(u32, &mut [u8]),
-    y: i32,
-    h: i32,
-    dimmed: bool,
-) where
-    D: DrawTarget<Color = Rgb565>,
-{
-    paint_image(lcd, read, BOOT_LOGO_ADDR, 0, y, SCREEN_W, h, dimmed as u8);
-}
 
 /// Whether a home-screen background has been uploaded. Only the AR-5RM has a
 /// private region for it; elsewhere that address may hold anything.

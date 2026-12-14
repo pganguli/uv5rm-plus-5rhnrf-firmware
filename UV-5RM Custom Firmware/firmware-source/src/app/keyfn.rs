@@ -19,21 +19,6 @@ pub enum KeyFunction {
 }
 
 impl KeyFunction {
-    pub fn label(self) -> &'static str {
-        match self {
-            KeyFunction::None => "NONE",
-            KeyFunction::WideNarrow => "WIDE/NAR",
-            KeyFunction::Monitor => "MONITOR",
-            KeyFunction::Mode => "MODE",
-            KeyFunction::TxTone => "TX TONE",
-            KeyFunction::FmRadio => "FM RADIO",
-            KeyFunction::DayNight => "DAY/NIGHT",
-            KeyFunction::Scan => "SCAN",
-            KeyFunction::Power => "POWER",
-            KeyFunction::Flashlight => "LIGHT",
-            KeyFunction::Reverse => "REVERSE",
-        }
-    }
 }
 
 pub(super) fn from_u8(v: u8) -> KeyFunction {

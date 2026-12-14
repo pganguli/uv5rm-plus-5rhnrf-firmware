@@ -649,8 +649,6 @@ where
         Modulation::Fm => "FM",
         Modulation::Am => "AM",
         Modulation::Usb => "USB",
-        Modulation::Cw => "CW",
-        Modulation::Cwf => "CWF",
     };
     let power = match app.side_power(i) {
         Power::Low => "LOW",

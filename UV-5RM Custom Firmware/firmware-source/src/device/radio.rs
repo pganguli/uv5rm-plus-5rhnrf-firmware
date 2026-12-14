@@ -878,10 +878,7 @@ impl<'a> Radio<'a> {
         self.fd6818.power_rx(syst);
         self.rf_parked = false;
         self.fd6818.set_scramble(syst, self.scramble_level);
-        let tuned_freq_hz = if matches!(
-            self.cfg.modulation,
-            Modulation::Usb | Modulation::Cw
-        ) {
+        let tuned_freq_hz = if self.cfg.modulation == Modulation::Usb {
             self.cfg.freq_hz.saturating_add_signed(self.rit_offset_hz)
         } else {
             self.cfg.freq_hz

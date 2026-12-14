@@ -18,7 +18,7 @@ pub const CMD_WRITE_BG: u8 = 0x62; // 'b'
 pub const CMD_APP_ERASE: u8 = 0x41; // 'A'
 pub const CMD_APP_WRITE: u8 = 0x61; // 'a'
 
-pub const CMD_SAT_WRITE: u8 = 0x53; // 'S'
+ // 'S'
 
 pub const CMD_READ_FLASH_RAW: u8 = 0x44; // 'D'
 
@@ -32,7 +32,6 @@ pub const MAX_DATA: usize = 512;
 
 pub const BOOT_LOGO_CHUNK: u32 = 512;
 pub const APP_CHUNK: u32 = 512;
-pub const SAT_CHUNK: u32 = 512;
 
 pub struct Frame<'a> {
     pub cmd: u8,
