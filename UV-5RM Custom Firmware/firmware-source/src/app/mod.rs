@@ -210,7 +210,6 @@ impl<'a> App<'a> {
         let settings = storage
             .load_settings()
             .unwrap_or(flash_map::Settings::DEFAULT);
-        #[cfg(feature = "ar5rm-nrf")]
         let settings = flash_map::Settings {
             tx_forbid: true,
             ..settings

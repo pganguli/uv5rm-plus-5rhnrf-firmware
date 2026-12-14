@@ -388,7 +388,6 @@ impl<'a> Radio<'a> {
         power: Power,
     ) -> bool {
         // Match the bands reported by the stock AR-5RM CPS handshake.
-        #[cfg(feature = "ar5rm-nrf")]
         if !matches!(
             freq_hz,
             136_000_000..=174_000_000 | 220_000_000..=260_000_000 | 400_000_000..=520_000_000
@@ -396,7 +395,6 @@ impl<'a> Radio<'a> {
             return false;
         }
         if let Some(target) = storage.read_pa_calibration(freq_hz, power) {
-            #[cfg(feature = "ar5rm-nrf")]
             if target == 0 || target == 0xFF {
                 return false;
             }
@@ -752,8 +750,7 @@ impl<'a> Radio<'a> {
         syst: &mut SYST,
         debounce_ticks: u8,
     ) -> bool {
-        let am = cfg!(feature = "ar5rm-nrf")
-            && self.cfg.modulation == Modulation::Am;
+        let am = self.cfg.modulation == Modulation::Am;
         if !am
             && self.audio_open
             && self.fd6818.tail_detected(syst)
@@ -771,14 +768,11 @@ impl<'a> Radio<'a> {
             return false;
         }
 
-        #[cfg(feature = "ar5rm-nrf")]
         let rssi_open = if am {
             self.fd6818.am_squelch_open(syst, self.sql_level, self.rssi_open)
         } else {
             self.fd6818.squelch_open(syst)
         };
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        let rssi_open = self.fd6818.squelch_open(syst);
 
         if rssi_open != self.rssi_open {
             self.rssi_debounce += 1;
@@ -950,9 +944,6 @@ impl<'a> Radio<'a> {
         self.fd6818.set_scramble(syst, self.scramble_level);
         self.fd6818.apply_tx_mic_gain(syst);
         self.fd6818.tx_on(syst);
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        self.fd6818.pa_enable(syst, self.cfg.power);
-        #[cfg(feature = "ar5rm-nrf")]
         self.fd6818.pa_enable(syst, self.cfg.tx_freq_hz, self.cfg.power);
 
         self.fd6818

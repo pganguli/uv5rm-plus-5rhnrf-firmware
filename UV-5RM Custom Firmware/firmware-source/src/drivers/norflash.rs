@@ -19,24 +19,18 @@ const BUSY_POLL_LIMIT: u32 = 1_000_000;
 pub const CAL_BLOCK_ADDR: u32 = 0xF210;
 pub const CAL_BLOCK_LEN: usize = 11;
 
-#[cfg(feature = "ar5rm-nrf")]
 pub(crate) const USER_BASE: u32 = 0x1A0000;
-#[cfg(feature = "ar5rm-nrf")]
 pub(crate) const USER_END: u32 = USER_BASE + 0x1A000;
 /// End of firmware-private NOR that apps may not write: the user region,
 /// the logo and the home-screen background after it.
-#[cfg(feature = "ar5rm-nrf")]
 pub(crate) const PROTECTED_END: u32 =
     USER_BASE + 0x10000 + 2 * crate::flash_map::BOOT_LOGO_SIZE as u32 + SECTOR_SIZE;
-#[cfg(feature = "ar5rm-nrf")]
 const USER_MARKER: u32 = USER_BASE + crate::flash_map::addr::FIRST_BOOT_MARKER_ADDR;
 
 pub struct NorFlash<'a> {
     gpioa: &'a pac::Gpioa,
     spi1: &'a pac::Spi1,
-    #[cfg(feature = "ar5rm-nrf")]
     overlay_writable: bool,
-    #[cfg(feature = "ar5rm-nrf")]
     user_ready: bool,
 }
 
@@ -45,31 +39,24 @@ impl<'a> NorFlash<'a> {
         let flash = NorFlash {
             gpioa,
             spi1,
-            #[cfg(feature = "ar5rm-nrf")]
             overlay_writable: false,
-            #[cfg(feature = "ar5rm-nrf")]
             user_ready: false,
         };
-        #[cfg(feature = "ar5rm-nrf")]
-        {
-            let mut flash = flash;
-            // A smaller chip can wrap high addresses into stock data.
-            board::set_norflash_cs(gpioa, false);
-            flash.transfer_byte(0x9F); // JEDEC ID: manufacturer, type, density
-            let vendor = flash.transfer_byte(0);
-            flash.transfer_byte(0);
-            let density = flash.transfer_byte(0);
-            board::set_norflash_cs(gpioa, true);
-            flash.overlay_writable = vendor != 0 && vendor != 0xFF
-                && (0x15..=0x18).contains(&density);
-            if flash.overlay_writable {
-                flash.user_ready = flash.prepare_user_data();
-            }
-            flash
+        let mut flash = flash;
+        // A smaller chip can wrap high addresses into stock data.
+        board::set_norflash_cs(gpioa, false);
+        flash.transfer_byte(0x9F); // JEDEC ID: manufacturer, type, density
+        let vendor = flash.transfer_byte(0);
+        flash.transfer_byte(0);
+        let density = flash.transfer_byte(0);
+        board::set_norflash_cs(gpioa, true);
+        flash.overlay_writable = vendor != 0 && vendor != 0xFF
+            && (0x15..=0x18).contains(&density);
+        if flash.overlay_writable {
+            flash.user_ready = flash.prepare_user_data();
         }
-        #[cfg(not(feature = "ar5rm-nrf"))]
         flash
-    }
+}
 
     fn transfer_byte(&mut self, byte: u8) -> u8 {
         while self.spi1.sts().read().tdbe().bit_is_clear() {}
@@ -86,14 +73,13 @@ impl<'a> NorFlash<'a> {
         self.transfer_byte(addr as u8);
     }
 
-    #[cfg_attr(feature = "ar5rm-nrf", inline(never))]
+    #[inline(never)]
     pub fn read_bytes(&mut self, addr: u32, buf: &mut [u8]) {
-        #[cfg(feature = "ar5rm-nrf")]
         let addr = self.map_user_addr(addr);
         self.read_physical(addr, buf);
     }
 
-    #[cfg_attr(feature = "ar5rm-nrf", inline(never))]
+    #[inline(never)]
     pub(crate) fn read_physical(&mut self, addr: u32, buf: &mut [u8]) {
         board::set_norflash_cs(self.gpioa, false);
         self.transfer_byte(CMD_READ_DATA);
@@ -138,11 +124,9 @@ impl<'a> NorFlash<'a> {
         self.wait_until_ready();
     }
 
-    #[cfg_attr(feature = "ar5rm-nrf", inline(never))]
+    #[inline(never)]
     pub fn write_bytes(&mut self, addr: u32, data: &[u8]) {
-        #[cfg(feature = "ar5rm-nrf")]
         let addr = self.map_user_addr(addr);
-        #[cfg(feature = "ar5rm-nrf")]
         if !self.overlay_writable || addr < crate::flash_map::addr::OVERLAY_APP_ADDR
             || addr.saturating_add(data.len() as u32) > 0x200000
         {
@@ -160,11 +144,9 @@ impl<'a> NorFlash<'a> {
         }
     }
 
-    #[cfg_attr(feature = "ar5rm-nrf", inline(never))]
+    #[inline(never)]
     pub fn erase_sector(&mut self, addr: u32) {
-        #[cfg(feature = "ar5rm-nrf")]
         let addr = self.map_user_addr(addr);
-        #[cfg(feature = "ar5rm-nrf")]
         if !self.overlay_writable
             || !(crate::flash_map::addr::OVERLAY_APP_ADDR..0x200000).contains(&addr)
         {
@@ -179,21 +161,11 @@ impl<'a> NorFlash<'a> {
     }
 
     #[allow(dead_code)]
-    #[cfg(not(feature = "ar5rm-nrf"))]
-    pub fn erase_chip(&mut self) {
-        self.write_enable();
-        board::set_norflash_cs(self.gpioa, false);
-        self.transfer_byte(CMD_ERASE_CHIP);
-        board::set_norflash_cs(self.gpioa, true);
-        self.wait_until_ready();
-    }
 
-    #[cfg(feature = "ar5rm-nrf")]
     pub(crate) fn user_data_ready(&self) -> bool {
         self.user_ready
     }
 
-    #[cfg(feature = "ar5rm-nrf")]
     #[inline(never)]
     fn map_user_addr(&self, addr: u32) -> u32 {
         use crate::flash_map::{addr::{BACKGROUND_ADDR, BACKGROUND_MARKER_ADDR, BOOT_LOGO_ADDR}, BOOT_LOGO_SIZE};
@@ -217,7 +189,6 @@ impl<'a> NorFlash<'a> {
         addr
     }
 
-    #[cfg(feature = "ar5rm-nrf")]
     #[inline(never)]
     fn prepare_user_data(&mut self) -> bool {
         let mut marker = [0u8; 8];

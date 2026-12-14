@@ -89,15 +89,8 @@ pub fn run_session(
 
         match frame.cmd {
             frame::CMD_READ => handle_read(app, frame.addr),
-            #[cfg(feature = "ar5rm-nrf")]
             frame::CMD_READ_BG => handle_read_logo(app, frame.addr, frame.cmd),
             frame::CMD_WRITE | frame::CMD_WRITE_LOGO | frame::CMD_WRITE_BG => {
-                #[cfg(not(feature = "ar5rm-nrf"))]
-                if frame.cmd == frame::CMD_WRITE_BG {
-                    send_error(frame.addr, frame::ERR_BAD_LEN);
-                    continue;
-                }
-                #[cfg(feature = "ar5rm-nrf")]
                 if !app.storage_mut().norflash.user_data_ready() {
                     send_error(frame.addr, frame::ERR_BAD_ADDR);
                     continue;
@@ -118,10 +111,6 @@ pub fn run_session(
                 frame.addr,
                 frame.data,
             ),
-            #[cfg(not(feature = "ar5rm-nrf"))]
-            frame::CMD_SAT_WRITE => {
-                handle_sat_write(app, frame.addr, frame.data)
-            }
             frame::CMD_READ_FLASH_RAW => handle_read_flash_raw(app, frame.addr),
             frame::CMD_END => {
                 send_response(frame::CMD_END, frame.addr, &[]);
@@ -144,17 +133,10 @@ fn handle_read(app: &mut App<'_>, wire_addr: u16) {
         buf[..64].copy_from_slice(&raw);
         Some(64)
     } else if logical == addr::RADIO_IMFOS_ADDR {
-        #[cfg(feature = "ar5rm-nrf")]
         let settings = app
             .storage_mut()
             .load_settings_raw()
             .unwrap_or_else(|| flash_map::Settings::DEFAULT.to_bytes());
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        let settings = app
-            .storage_mut()
-            .load_settings()
-            .unwrap_or(flash_map::Settings::DEFAULT)
-            .to_bytes();
         buf[..flash_map::SETTINGS_BYTES].copy_from_slice(&settings);
         Some(flash_map::SETTINGS_BYTES)
     } else if is_contact_addr(logical) {
@@ -196,53 +178,7 @@ fn read_channel(
     Some(len)
 }
 
-#[cfg(not(feature = "ar5rm-nrf"))]
-fn handle_write(app: &mut App<'_>, wire_addr: u16, data: &[u8]) {
-    let logical = wire_addr as u32;
 
-    let ok = if logical < addr::VFO_INFO_ADDR {
-        write_channel(app, logical, data)
-    } else if logical == addr::VFO_INFO_ADDR && data.len() == 64 {
-        let raw: [u8; 64] = data.try_into().unwrap();
-        app.storage_mut().save_vfo_raw(&raw);
-        true
-    } else if logical == addr::RADIO_IMFOS_ADDR
-        && data.len() == flash_map::SETTINGS_BYTES
-    {
-        let raw: [u8; flash_map::SETTINGS_BYTES] = data.try_into().unwrap();
-        app.storage_mut()
-            .save_settings(&flash_map::Settings::from_bytes(&raw));
-        true
-    } else if is_contact_addr(logical)
-        && data.len() == addr::CONTACT_SIZE as usize
-    {
-        let idx = contact_index(logical);
-        let raw: [u8; addr::CONTACT_SIZE as usize] = data.try_into().unwrap();
-        app.storage_mut()
-            .write_contact(idx, &flash_map::Contact::from_bytes(&raw));
-        true
-    } else if logical == addr::FM_ADDR
-        && data.len() == flash_map::FM_CHANNEL_COUNT * 2
-    {
-        let mut channels =
-            [flash_map::FM_CHANNEL_EMPTY; flash_map::FM_CHANNEL_COUNT];
-        for (v, pair) in channels.iter_mut().zip(data.chunks_exact(2)) {
-            *v = u16::from_le_bytes([pair[0], pair[1]]);
-        }
-        app.storage_mut().save_fm_channels(&channels);
-        true
-    } else {
-        false
-    };
-
-    if ok {
-        send_response(frame::CMD_WRITE, wire_addr, &[]);
-    } else {
-        send_error(wire_addr, frame::ERR_BAD_ADDR);
-    }
-}
-
-#[cfg(feature = "ar5rm-nrf")]
 fn handle_write(app: &mut App<'_>, wire_addr: u16, data: &[u8]) {
     let logical = u32::from(wire_addr);
     if logical < addr::VFO_INFO_ADDR && write_channel(app, logical, data) {
@@ -294,7 +230,6 @@ fn image_base(cmd: u8) -> u32 {
 }
 
 fn handle_read_logo(app: &mut App<'_>, wire_addr: u16, cmd: u8) {
-    #[cfg(feature = "ar5rm-nrf")]
     if cmd == frame::CMD_READ_BG && wire_addr == u16::MAX {
         let mut marker = [0u8; 4];
         app.storage_mut().read_raw(addr::BACKGROUND_MARKER_ADDR, &mut marker);
@@ -314,13 +249,11 @@ fn handle_read_logo(app: &mut App<'_>, wire_addr: u16, cmd: u8) {
 }
 
 fn handle_write_logo(app: &mut App<'_>, wire_addr: u16, data: &[u8], cmd: u8) {
-    #[cfg(feature = "ar5rm-nrf")]
     if cmd == frame::CMD_WRITE_BG && wire_addr == u16::MAX && data.is_empty() {
         app.storage_mut().norflash.erase_sector(addr::BACKGROUND_MARKER_ADDR);
         send_response(cmd, wire_addr, &[]);
         return;
     }
-    #[cfg(feature = "ar5rm-nrf")]
     if cmd == frame::CMD_WRITE_BG && wire_addr == u16::MAX - 1 && data.is_empty() {
         app.storage_mut().write_raw(addr::BACKGROUND_MARKER_ADDR, b"BG01");
         send_response(cmd, wire_addr, &[]);
@@ -337,7 +270,6 @@ fn handle_write_logo(app: &mut App<'_>, wire_addr: u16, data: &[u8], cmd: u8) {
     }
     if offset == 0 {
         let storage = app.storage_mut();
-        #[cfg(feature = "ar5rm-nrf")]
         if cmd == frame::CMD_WRITE_BG {
             storage.norflash.erase_sector(addr::BACKGROUND_MARKER_ADDR);
         }

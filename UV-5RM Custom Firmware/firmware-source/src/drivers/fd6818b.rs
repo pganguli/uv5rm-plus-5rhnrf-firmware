@@ -41,13 +41,7 @@ const REG_RXAGC_6: u8 = 0x49;
 
 const REG_AGC_MODE: u8 = 0x7E;
 const AGC_INDEX_BY_RANK: [u16; 8] = [3, 2, 1, 0, 7, 6, 5, 4];
-#[cfg(not(feature = "ar5rm-nrf"))]
-const RXAGC_5_FM: u16 = 0x0210;
-#[cfg(not(feature = "ar5rm-nrf"))]
-const RXAGC_6_FM: u16 = 0x2AB2;
-#[cfg(feature = "ar5rm-nrf")]
 const RXAGC_5_FM: u16 = 0x0019;
-#[cfg(feature = "ar5rm-nrf")]
 const RXAGC_6_FM: u16 = 0x2A38;
 const RXAGC_5_AM: u16 = RXAGC_5_FM;
 const RXAGC_6_AM: u16 = RXAGC_6_FM;
@@ -237,9 +231,6 @@ const GPIO6: u16 = 0x40; // RX switch, high bands (>=300MHz)
 const REG_PA: u8 = 0x36;
 /// PACTL disabled, gain forced to the UHF word (don't-care while gated
 /// off).
-#[cfg(not(feature = "ar5rm-nrf"))]
-const PA_OFF_VALUE: u16 = 0x0022;
-#[cfg(feature = "ar5rm-nrf")]
 const PA_OFF_VALUE: u16 = 0x007F;
 /// PACTL on (bit7) + BK4829's UHF driver gain (bit[5:0] = 0x22).
 const PA_GAIN_UHF: u16 = 0x00A2;
@@ -501,15 +492,8 @@ const XTAL_ADJUST_TABLE: [u32; 17] = [
 ];
 const XTAL_ADJUST_ZERO_POINT: u8 = 8;
 
-/// BK4829's init-time REG_37 words. Both bit15+bit4 set relative to
-/// BK4819's `0x1D0F`/`0x1F0F`.
-#[cfg(not(feature = "ar5rm-nrf"))]
-const POWER_UP_VALUE: u16 = 0x9D1F;
-#[cfg(not(feature = "ar5rm-nrf"))]
-const POWER_RX_VALUE: u16 = 0x9F1F;
-#[cfg(feature = "ar5rm-nrf")]
+/// REG_37 power words from the stock 5RH NRF v0.14 (0x08008AFC / 0x08009AEA).
 const POWER_UP_VALUE: u16 = 0x1D0F;
-#[cfg(feature = "ar5rm-nrf")]
 const POWER_RX_VALUE: u16 = 0x1F0F;
 /// REG_POWER (0x37) value for RX duty-cycle power-save: same base as
 /// `POWER_UP_VALUE` but with the low nibble (xtal-osc enable + bandgap-ref
@@ -620,21 +604,9 @@ impl<'a> Fd6818<'a> {
         self.set_gpio_bit(syst, GPIO6, false);
     }
 
-    /// Enables the PA stage at the calibrated APC target, paired with
-    /// BK4829's fixed band-dependent driver gain.
-    #[cfg(not(feature = "ar5rm-nrf"))]
-    pub fn pa_enable(&mut self, syst: &mut SYST, _power: Power) {
-        let gain = if self.band_uhf {
-            PA_GAIN_UHF
-        } else {
-            PA_GAIN_VHF
-        };
-        let value = ((self.pa_target as u16) << 8) | gain;
-        self.write_reg(syst, REG_PA, value);
-    }
-
-    /// PA drive from the stock 5RH NRF v0.14 routine at 0x08009DDC.
-    #[cfg(feature = "ar5rm-nrf")]
+    /// Enables the PA stage at the calibrated APC target with the driver gain
+    /// from the stock 5RH NRF v0.14 routine at 0x08009DDC (table 0x0800E0E0):
+    /// 0xFF at High/Mid, 0xD7 at Low (0xC3 inside 155-175 MHz).
     pub fn pa_enable(&mut self, syst: &mut SYST, tx_hz: u32, power: Power) {
         let gain = if cfg!(feature = "ar5rm-nrf-bench-full-power") && power != Power::Low {
             0xFF
@@ -1377,7 +1349,6 @@ impl<'a> Fd6818<'a> {
 
     /// AM carrier detection uses the measured noise floor because the
     /// hardware gate also demands FM-oriented RSSI and glitch thresholds.
-    #[cfg(feature = "ar5rm-nrf")]
     pub fn am_squelch_open(
         &mut self,
         syst: &mut SYST,
@@ -1470,27 +1441,13 @@ impl<'a> Fd6818<'a> {
     ) {
         // Stock NRF firmware never writes the RX AF response registers
         // (0x75/0x54/0x55): leave them at the chip's reset defaults.
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        {
-            self.set_af_response(syst, false, false, af_rx_300hz & 0x07);
-            self.set_af_response(syst, false, true, af_rx_3khz & 0x07);
-        }
-        #[cfg(feature = "ar5rm-nrf")]
         let _ = (af_rx_300hz, af_rx_3khz);
         // TX AF response: fixed values from the stock 5RH NRF v0.14 init
         // (0x08008C38..0x08008C52), which never calibrates these.
-        #[cfg(feature = "ar5rm-nrf")]
-        {
-            let _ = (af_tx_300hz, af_tx_3khz);
-            self.write_reg(syst, REG_AF_TX_3K, 0xFA02);
-            self.write_reg(syst, REG_AF_TX_300_D1, 0x8F88);
-            self.write_reg(syst, REG_AF_TX_300_D2, 0x3201);
-        }
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        {
-            self.set_af_response(syst, true, false, af_tx_300hz & 0x07);
-            self.set_af_response(syst, true, true, af_tx_3khz & 0x07);
-        }
+        let _ = (af_tx_300hz, af_tx_3khz);
+        self.write_reg(syst, REG_AF_TX_3K, 0xFA02);
+        self.write_reg(syst, REG_AF_TX_300_D1, 0x8F88);
+        self.write_reg(syst, REG_AF_TX_300_D2, 0x3201);
     }
 
     // --- bus primitives ---
@@ -1689,8 +1646,6 @@ impl<'a> Fd6818<'a> {
         self.write_reg(syst, REG_STATE, STATE_RX_ON);
         // Stock NRF firmware never writes REG 0x2B (all RX/TX AF filters and
         // de-emphasis stay at their reset-default "on" state).
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        self.write_reg(syst, REG_AF_FILTER, AF_FILTER_RX_VALUE);
         self.select_band(syst);
     }
 
@@ -1720,34 +1675,18 @@ impl<'a> Fd6818<'a> {
         self.write_reg(syst, REG_PA, PA_OFF_VALUE);
 
         // RX AGC
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        {
-            self.write_reg(syst, REG_RXAGC_1, 0x03DF);
-            self.write_reg(syst, REG_RXAGC_2, 0x03DB);
-            self.write_reg(syst, REG_RXAGC_3, 0x033A);
-            self.write_reg(syst, REG_RXAGC_4, 0x0318);
-        }
         // FD6818 register values from the stock 5RH NRF v0.14 init at 0x08008AE8.
-        #[cfg(feature = "ar5rm-nrf")]
-        {
-            self.write_reg(syst, REG_RXAGC_1, 0x03BE);
-            self.write_reg(syst, REG_RXAGC_2, 0x037B);
-            self.write_reg(syst, REG_RXAGC_3, 0x027B);
-            self.write_reg(syst, REG_RXAGC_4, 0x007A);
-        }
+        self.write_reg(syst, REG_RXAGC_1, 0x03BE);
+        self.write_reg(syst, REG_RXAGC_2, 0x037B);
+        self.write_reg(syst, REG_RXAGC_3, 0x027B);
+        self.write_reg(syst, REG_RXAGC_4, 0x007A);
         self.write_reg(syst, REG_RXAGC_5, RXAGC_5_FM);
         self.write_reg(syst, REG_RXAGC_6, RXAGC_6_FM);
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        self.write_reg(syst, REG_RSSI_TABLE_LO, 0x73DC);
-        #[cfg(feature = "ar5rm-nrf")]
         self.write_reg(syst, REG_RSSI_TABLE_LO, 0x8420);
 
         // PA bias output: low nibble 0x1 ~= 1.4V
         self.write_reg(syst, REG_PA_BIAS, 0x1041);
 
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        self.write_reg(syst, REG_2A, 0x6600);
-        #[cfg(feature = "ar5rm-nrf")]
         self.write_reg(syst, REG_2A, 0x4F18);
 
         // DTMF Goertzel coefficient table (decoder itself not implemented yet)
@@ -1755,58 +1694,24 @@ impl<'a> Fd6818<'a> {
             self.write_reg(syst, REG_DTMF_COEF, value);
         }
 
-        #[cfg(feature = "ar5rm-nrf")]
         self.write_reg(syst, 0x21, 0x06D8);
         self.write_reg(syst, REG_FSK_BAUD, FSK_BAUD_1200);
         self.write_reg(syst, REG_FSK_5C, FSK_5C_VALUE);
         self.write_reg(syst, REG_FSK_5D, FSK_5D_VALUE);
 
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        self.write_reg(syst, REG_DEVIATION, DEVIATION_VALUE);
-        #[cfg(feature = "ar5rm-nrf")]
-        {
-            let deviation = (self.read_reg(syst, REG_DEVIATION) & 0xF000) | 0x04D2;
-            self.write_reg(syst, REG_DEVIATION, deviation);
-        }
+        let deviation = (self.read_reg(syst, REG_DEVIATION) & 0xF000) | 0x04D2;
+        self.write_reg(syst, REG_DEVIATION, deviation);
 
         let scramble = self.read_reg(syst, REG_SCRAMBLE) & !0x0002;
         self.write_reg(syst, REG_SCRAMBLE, scramble);
 
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        {
-            self.write_reg(syst, REG_MIC_SENS, MIC_SENS_VALUE);
-            self.write_reg(syst, REG_VOLUME, 0x33A8);
-
-            self.write_reg(syst, REG_PLL_VCO_BIAS, 0xC65A);
-            self.write_reg(syst, REG_FIXED_3E, 0x94C6);
-            self.write_reg(syst, REG_ANTI_SPUR, 0x88EF);
-            self.write_reg(syst, REG_OOB_NOISE, 0x2F2E); // unverified for BK4829
-            self.write_reg(syst, REG_DISTORTION, 0x13A0); // unverified for BK4829
-
-            self.write_reg(syst, REG_AFC_DISABLE, 0x4691);
-
-            self.write_reg(syst, 0x1C, 0x07C0);
-            self.write_reg(syst, 0x1D, 0xE555);
-            self.write_reg(syst, 0x1E, 0x4C58);
-            self.write_reg(syst, 0x28, 0x0B40);
-            self.write_reg(syst, 0x29, 0xAA00);
-            self.write_reg(syst, 0x2C, 0x1822);
-            self.write_reg(syst, 0x2F, 0x9890);
-            self.write_reg(syst, 0x53, 0x2028);
-            self.write_reg(syst, 0x7E, 0x303E);
-            self.write_reg(syst, 0x46, 0x600A);
-            self.write_reg(syst, 0x4A, 0x5430);
-        }
-        #[cfg(feature = "ar5rm-nrf")]
-        {
-            self.write_reg(syst, REG_MIC_SENS, 0xE952);
-            self.write_reg(syst, REG_VOLUME, 0xB3BF);
-            self.write_reg(syst, REG_PLL_VCO_BIAS, 0x5454);
-            self.write_reg(syst, REG_FIXED_3E, 0xA037);
-            self.write_reg(syst, REG_ANTI_SPUR, 0x88EF);
-            self.write_reg(syst, REG_OOB_NOISE, 0x3732);
-            self.write_reg(syst, REG_DISTORTION, 0x13A0);
-        }
+        self.write_reg(syst, REG_MIC_SENS, 0xE952);
+        self.write_reg(syst, REG_VOLUME, 0xB3BF);
+        self.write_reg(syst, REG_PLL_VCO_BIAS, 0x5454);
+        self.write_reg(syst, REG_FIXED_3E, 0xA037);
+        self.write_reg(syst, REG_ANTI_SPUR, 0x88EF);
+        self.write_reg(syst, REG_OOB_NOISE, 0x3732);
+        self.write_reg(syst, REG_DISTORTION, 0x13A0);
 
         self.write_reg(syst, REG_SUBAUDIO_FREQ, 0x61CE);
 

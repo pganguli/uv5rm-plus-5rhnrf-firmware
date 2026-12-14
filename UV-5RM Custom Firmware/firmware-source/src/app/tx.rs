@@ -59,13 +59,10 @@ pub(super) fn set_ptt(app: &mut App, syst: &mut SYST, pressed: bool) {
         let calibrated = app
             .radio
             .apply_pa_calibration(&mut app.storage, tx_freq_hz, power);
-        #[cfg(feature = "ar5rm-nrf")]
         if (!cfg!(feature = "ar5rm-nrf-bench-full-power") && power != Power::Low) || !calibrated {
             app.tx_prohibited = true;
             return;
         }
-        #[cfg(not(feature = "ar5rm-nrf"))]
-        let _ = calibrated;
         if app.radio.enter_tx(syst) {
             app.transmitting = true;
             app.tot_ticks = 0;

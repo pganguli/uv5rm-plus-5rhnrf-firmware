@@ -333,11 +333,9 @@ const MAX_CHAIN_HOPS: u8 = 4;
 /// Set while an app opened from a side key is running, so leaving it returns
 /// to the main screen instead of the MENU list. AR-5RM build only for now:
 /// the UV-5RM image has under 100 bytes of flash to spare.
-#[cfg(feature = "ar5rm-nrf")]
 static mut FROM_STANDBY: bool = false;
 
 /// Opens the first app whose package name is `name`, as a side key does.
-#[cfg(feature = "ar5rm-nrf")]
 pub(crate) fn enter_named(app: &mut App, syst: &mut SYST, name: &str) {
     let want = name.as_bytes();
     for slot in 0..SLOT_COUNT {
@@ -367,7 +365,6 @@ fn leave_app(app: &mut App, syst: &mut SYST) {
         ARENA_EXT = 0;
     }
     app.mode = Mode::AppMenu;
-    #[cfg(feature = "ar5rm-nrf")]
     if unsafe { FROM_STANDBY } {
         unsafe { FROM_STANDBY = false };
         app.mode = Mode::Standby;
@@ -800,7 +797,6 @@ extern "C" fn api_nor_write(addr: u32, buf: *const u8, len: u32) -> bool {
     if buf.is_null() || addr < self::addr::OVERLAY_APP_ADDR {
         return false;
     }
-    #[cfg(feature = "ar5rm-nrf")]
     if addr < crate::drivers::norflash::PROTECTED_END
         && addr.saturating_add(len) > crate::drivers::norflash::USER_BASE
     {
@@ -816,7 +812,6 @@ extern "C" fn api_nor_erase_sector(addr: u32) -> bool {
     if addr < self::addr::OVERLAY_APP_ADDR {
         return false;
     }
-    #[cfg(feature = "ar5rm-nrf")]
     if (crate::drivers::norflash::USER_BASE..crate::drivers::norflash::PROTECTED_END).contains(&addr) {
         return false;
     }

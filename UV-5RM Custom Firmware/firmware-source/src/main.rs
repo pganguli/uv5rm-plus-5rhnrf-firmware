@@ -258,7 +258,6 @@ fn main() -> ! {
 
     let mut rfic = Fd6818::new(&dp.gpioa, &dp.gpioc);
     let chip_id = rfic.chip_id(&mut cp.SYST);
-    #[cfg(feature = "ar5rm-nrf")]
     if chip_id != 0x4819 {
         hal::uart::write_bytes(b"RFIC ID\r\n");
         loop {
@@ -273,11 +272,6 @@ fn main() -> ! {
     let norflash = NorFlash::new(&dp.gpioa, &dp.spi1);
     let mut storage = device::storage::Storage::new(norflash);
     // Preserve the existing SPI flash while bringing up the NRF board.
-    #[cfg(not(feature = "ar5rm-nrf"))]
-    if !storage.is_first_boot_done() {
-        storage.first_boot_format();
-        storage.mark_first_boot_done();
-    }
     let mut flag_byte = [0u8; 1];
     storage.read_raw(flash_map::addr::PA_TABLE_BASE_HIGH, &mut flag_byte);
     let cal = storage.read_calibration();

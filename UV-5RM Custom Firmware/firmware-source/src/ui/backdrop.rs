@@ -74,17 +74,9 @@ pub(super) fn draw_image<D>(
 /// Whether a home-screen background has been uploaded. Only the AR-5RM has a
 /// private region for it; elsewhere that address may hold anything.
 pub(super) fn background_present(read: &mut dyn FnMut(u32, &mut [u8])) -> bool {
-    #[cfg(feature = "ar5rm-nrf")]
-    {
-        let mut marker = [0u8; 4];
-        read(BACKGROUND_MARKER_ADDR, &mut marker);
-        marker == *b"BG01"
-    }
-    #[cfg(not(feature = "ar5rm-nrf"))]
-    {
-        let _ = read;
-        false
-    }
+    let mut marker = [0u8; 4];
+    read(BACKGROUND_MARKER_ADDR, &mut marker);
+    marker == *b"BG01"
 }
 
 /// Repaints a rectangle of the home screen: the background at half

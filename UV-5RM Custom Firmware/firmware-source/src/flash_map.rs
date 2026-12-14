@@ -560,7 +560,7 @@ impl Settings {
         obs_lon: COORD_NOT_SET,
     };
 
-    #[cfg_attr(feature = "ar5rm-nrf", inline(never))]
+    #[inline(never)]
     pub fn from_bytes(buf: &[u8; SETTINGS_BYTES]) -> Settings {
         Settings {
             sql_level: buf[0],
@@ -585,12 +585,12 @@ impl Settings {
             rptrl: buf[19].min(10),
             vox_delay: buf[20].min(15),
             battery_cal_raw: u16::from_le_bytes([buf[21], buf[22]]),
-            side1_short: buf[23].min(if cfg!(feature = "ar5rm-nrf") { 11 } else { 10 }),
-            side1_long: buf[24].min(if cfg!(feature = "ar5rm-nrf") { 11 } else { 10 }),
-            side2_short: buf[25].min(if cfg!(feature = "ar5rm-nrf") { 11 } else { 10 }),
-            side2_long: buf[26].min(if cfg!(feature = "ar5rm-nrf") { 11 } else { 10 }),
-            band_short: buf[27].min(if cfg!(feature = "ar5rm-nrf") { 11 } else { 10 }),
-            band_long: buf[28].min(if cfg!(feature = "ar5rm-nrf") { 11 } else { 10 }),
+            side1_short: buf[23].min(11),
+            side1_long: buf[24].min(11),
+            side2_short: buf[25].min(11),
+            side2_long: buf[26].min(11),
+            band_short: buf[27].min(11),
+            band_long: buf[28].min(11),
             band_lock: buf[29].min(9),
             boot_display_mode: (buf[30] & 3).min(2),
             theme: (buf[30] >> 2) & 3,
@@ -625,7 +625,7 @@ impl Settings {
         }
     }
 
-    #[cfg_attr(feature = "ar5rm-nrf", inline(never))]
+    #[inline(never)]
     pub fn to_bytes(self) -> [u8; SETTINGS_BYTES] {
         let mut buf = [0u8; SETTINGS_BYTES];
         buf[0] = self.sql_level;
