@@ -1,4 +1,4 @@
-> Upstream README, kept for reference.
+> Upstream README, kept for reference. The prebuilt `.BF` images it names are not in this fork; get them from upstream, or build with `nrf/build.sh`.
 
 # AR-5RM Radio Mod
 This repo contains new firmware for Baofeng UV5-RM radios adding new apps including texting. CAUTION: CHIRP will no longer work so use the included apps to program channels and categories
@@ -112,7 +112,7 @@ Run these from the `UV-5RM Custom Firmware` folder.
 
 ## Install on AR-5RM NRF
 
-The application image tested on the v0.21 and v0.22 is [AR-5RM_NRF_ROUNDED.BF](../AR-5RM%20Firmware/AR-5RM_NRF_ROUNDED.BF). The matching [SETTINGS app](../AR-5RM%20Firmware/SETTINGS_AR5RM_DAYNIGHT.app) adds the day/night key. Other supported hardware revisions remain unverified.
+The application image tested on the v0.21 and v0.22 is [AR-5RM_NRF_ROUNDED.BF](https://github.com/tpsmonitoruoche2024-web/AR-5RM-MDC1200/blob/ar-5rm-nrf/AR-5RM%20Firmware/AR-5RM_NRF_ROUNDED.BF). The matching [SETTINGS app](../AR-5RM%20Firmware/SETTINGS_AR5RM_DAYNIGHT.app) adds the day/night key. Other supported hardware revisions remain unverified.
 
 Back up factory channels and calibration while the radio is on normally. From `UV-5RM Custom Firmware`, replace `COM3` with the programming cable's port:
 
