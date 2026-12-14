@@ -62,68 +62,6 @@ impl<'a> Radio<'a> {
         self.play_tone_sequence(syst, &ROGER_TONES, true, false);
     }
 
-    /// Plays a boot-tune melody: `(tone_index, duration)` pairs,
-    /// `tone_index` 0 = rest (silence for `duration` periods), 1..=45
-    /// indexes `BOOT_TUNE_HZ_DIV_10`. A `(0, 0)` pair ends the tune early,
-    /// and so does any `tone_index` outside `0..=45`. Sidetone only (never
-    /// keys the transmitter) -- called once at boot, before the radio has
-    /// entered RX. See `bfk6-fw/src/device/radio.rs`'s copy of this function
-    /// for the full rationale (unchanged here).
-    #[inline(never)]
-    pub fn play_boot_tune(
-        &mut self,
-        syst: &mut SYST,
-        tune: &[(u8, u8); 48],
-        mut should_abort: impl FnMut(&mut SYST) -> bool,
-    ) -> bool {
-        let mut speaker_connected = false;
-
-        for &(tone_index, duration) in tune {
-            if tone_index == 0 && duration == 0 {
-                break;
-            }
-            let hz_div_10 = if tone_index == 0 {
-                0 // rest
-            } else {
-                match BOOT_TUNE_HZ_DIV_10.get((tone_index - 1) as usize) {
-                    Some(&hz) => hz,
-                    None => break,
-                }
-            };
-            self.fd6818.tx_single_tone_on(syst, hz_div_10, false);
-            if !speaker_connected {
-                delay::ms(syst, TONE_SETTLE_MS);
-                self.set_speaker(true);
-                speaker_connected = true;
-            }
-
-            for _ in 0..duration {
-                delay::ms(syst, BOOT_TUNE_PERIOD_MS);
-                if should_abort(syst) {
-                    self.set_speaker(false);
-                    self.fd6818.tx_single_tone_off(syst, false);
-                    return true;
-                }
-            }
-        }
-        self.set_speaker(false);
-        self.fd6818.tx_single_tone_off(syst, false);
-
-        let state = if self.audio_open {
-            AfOutState::RxAudio
-        } else {
-            AfOutState::Mute
-        };
-        self.fd6818.set_af_out(
-            syst,
-            state,
-            self.cfg.wide_band,
-            self.cfg.modulation,
-        );
-        self.fd6818.set_scramble(syst, self.scramble_level);
-        self.set_speaker(self.audio_open);
-        false
-    }
 
     pub(super) fn play_mdc1200_tone(&mut self, syst: &mut SYST) {
         self.fd6818.enter_mdc1200_mode(syst);
@@ -179,15 +117,5 @@ impl<'a> Radio<'a> {
         self.fd6818.set_scramble(syst, self.scramble_level);
     }
 
-    /// Local-only sidetone
-    pub fn sidetone_on(&mut self, syst: &mut SYST, hz_div_10: u16) {
-        self.fd6818.tx_single_tone_on(syst, hz_div_10, false);
-        self.set_speaker(true);
-    }
 
-    pub fn sidetone_off(&mut self, syst: &mut SYST) {
-        self.set_speaker(false);
-        self.fd6818.tx_single_tone_off(syst, false);
-        self.fd6818.set_scramble(syst, self.scramble_level);
-    }
 }

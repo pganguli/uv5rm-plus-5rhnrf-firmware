@@ -1,4 +1,3 @@
-#![allow(dead_code)]
 
 use crate::board;
 use crate::drivers::fd6818b::{AfOutState, Fd6818};
@@ -16,18 +15,7 @@ const ROGER_TONES: [(u16, u32); 2] = [(100, 80), (85, 80)];
 
 const TONE_SETTLE_MS: u32 = 2;
 
-/// OpenGD77-style boot-tune note table: standard 12-tone equal temperament,
-/// A2=110Hz, values in `hz_div_10`. Index 0 is `tone_index` 1 (A2), so a
-/// boot-tune pair looks up `BOOT_TUNE_HZ_DIV_10[tone_index - 1]`.
-pub const BOOT_TUNE_HZ_DIV_10: [u16; 45] = [
-    11, 12, 12, 13, 14, 15, 16, 16, 17, 19, 20, 21, 22, 23, 25, 26, 28, 29, 31,
-    33, 35, 37, 39, 42, 44, 47, 49, 52, 55, 59, 62, 66, 70, 74, 78, 83, 88, 93,
-    99, 105, 111, 117, 124, 132, 140,
-];
 
-/// One period unit in an OpenGD77-style boot-tune `(tone_index, duration)`
-/// pair.
-const BOOT_TUNE_PERIOD_MS: u32 = 30;
 
 /// `txOffTone`: what plays right after PTT release, before the tail
 /// elimination tone (if any) and the return to RX.
@@ -171,20 +159,6 @@ impl BandLock {
         }
     }
 
-    pub fn label(self) -> &'static str {
-        match self {
-            BandLock::Ce => "CE HAM",
-            BandLock::Fcc => "FCC HAM",
-            BandLock::Gb => "GB HAM",
-            BandLock::Mhz430 => "400-430",
-            BandLock::Mhz438 => "400-438",
-            BandLock::Pmr => "PMR446",
-            BandLock::GmrsFrsMurs => "GMRS/FRS",
-            BandLock::Ca => "CA HAM",
-            BandLock::All => "ALL LOCK",
-            BandLock::None => "UNLOCK",
-        }
-    }
 
     pub fn tx_ranges(self) -> FreqRanges {
         const fn r(low_hz: u32, high_hz: u32) -> FreqRange {

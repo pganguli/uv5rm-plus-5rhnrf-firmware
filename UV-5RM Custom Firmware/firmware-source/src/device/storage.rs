@@ -1,4 +1,3 @@
-#![allow(dead_code)]
 
 use crate::drivers::fd6818b::{Power, SquelchCal};
 use crate::drivers::norflash::{NorFlash, PAGE_SIZE, SECTOR_SIZE};
@@ -266,10 +265,6 @@ impl<'a> Storage<'a> {
         Contact::from_bytes(&buf)
     }
 
-    pub fn write_contact(&mut self, idx: u8, contact: &Contact) {
-        let addr = addr::DTMF_CODE_ADDR + idx as u32 * addr::CONTACT_SIZE;
-        self.rmw_sector_record(addr, &contact.to_bytes());
-    }
 
     // factory reset
     pub fn factory_reset(&mut self) {
@@ -279,31 +274,8 @@ impl<'a> Storage<'a> {
         self.norflash.erase_sector(addr::FM_ADDR);
     }
 
-    /// True once `first_boot_format` has run on this device.
-    pub fn is_first_boot_done(&mut self) -> bool {
-        let mut buf = [0u8; flash_map::FIRST_BOOT_MAGIC.len()];
-        self.norflash
-            .read_bytes(addr::FIRST_BOOT_MARKER_ADDR, &mut buf);
-        buf == flash_map::FIRST_BOOT_MAGIC
-    }
 
-    pub fn mark_first_boot_done(&mut self) {
-        self.norflash.erase_sector(addr::FIRST_BOOT_MARKER_ADDR);
-        self.norflash.write_bytes(
-            addr::FIRST_BOOT_MARKER_ADDR,
-            &flash_map::FIRST_BOOT_MAGIC,
-        );
-    }
 
-    /// One-time cleanup for a device that may still carry non-erased
-    /// factory data in flash regions our own record parsers only treat as
-    /// "blank" when literally all-`0xFF`. Deliberately leaves the channel
-    /// table alone: its byte layout is meant to match the factory's.
-    pub fn first_boot_format(&mut self) {
-        self.factory_reset(); // VFO, settings, channel-state
-        self.norflash.erase_sector(addr::DTMFINFOR_ADDR); // ANI id + DTMF contacts
-        self.norflash.erase_sector(addr::FM_ADDR);
-    }
 
     pub fn read_raw(&mut self, addr: u32, buf: &mut [u8]) {
         self.norflash.read_bytes(addr, buf);

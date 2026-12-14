@@ -11,9 +11,6 @@ fn heap_start() -> u32 {
     &raw const __sheap as u32
 }
 
-fn stack_top() -> u32 {
-    &raw const _stack_start as u32
-}
 
 #[cortex_m_rt::pre_init]
 unsafe fn paint_stack() {
@@ -34,19 +31,3 @@ unsafe fn paint_stack() {
     }
 }
 
-#[allow(dead_code)]
-pub fn high_water() -> (u32, u32) {
-    let lo = heap_start();
-    let top = stack_top();
-
-    let mut p = lo as *const u32;
-    while (p as u32) < top {
-        if unsafe { p.read_volatile() } != PATTERN {
-            break;
-        }
-        p = unsafe { p.add(1) };
-    }
-
-    let low_mark = p as u32;
-    (top - low_mark, low_mark - lo)
-}

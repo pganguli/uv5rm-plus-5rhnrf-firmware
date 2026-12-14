@@ -61,10 +61,6 @@ impl<'a> Radio<'a> {
         self.ptt_debouncer.sample(board::read_ptt(self.gpioa))
     }
 
-    /// Raw PTT state, for power-on latch timing.
-    pub fn ptt_asserted(&self) -> bool {
-        board::read_ptt(self.gpioa)
-    }
 
     pub fn stop_for_app(&mut self, syst: &mut SYST) {
         self.fd6818.set_af_out(
