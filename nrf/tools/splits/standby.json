@@ -1,0 +1,9 @@
+{
+  "widgets": {"doc": "Standby-screen drawing helpers: fills, bold/pill text, scaled frequency digits, card areas.",
+    "fns": ["fill", "paint", "bold", "bold_right", "pill", "draw_scaled_text", "seg_freq", "card_area", "has_card", "draw_edge"]},
+  "status": {"doc": "Status line, flags, battery, DTMF entry, RX status text and the signal meter.",
+    "fns": ["draw_overlay", "draw_flags", "draw_battery", "draw_dtmf", "draw_rx_status", "tone_mode_label", "dtmf_char",
+            "meter_state", "draw_meter"]},
+  "rows": {"doc": "The frequency/channel rows of the main card and the other side's summary.",
+    "fns": ["shown_freq", "draw_row1", "draw_row2", "draw_row3", "draw_other"]}
+}
