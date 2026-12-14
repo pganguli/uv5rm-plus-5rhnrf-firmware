@@ -386,6 +386,7 @@ impl<'a> App<'a> {
     pub(crate) fn apply_settings_to_hw(&mut self, syst: &mut SYST) {
         let s = self.settings;
         self.radio.set_sql_level(syst, s.sql_level);
+        self.radio.set_volume_level(syst, s.volume);
         self.radio.set_tail_elimination(s.tail_elimination);
         self.radio.set_rptrl(s.rptrl);
         self.radio.set_beeps_enabled(s.beeps_switch);

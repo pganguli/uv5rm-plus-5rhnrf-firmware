@@ -133,6 +133,11 @@ fn dispatch_standby(app: &mut App, syst: &mut SYST, ev: KeyEvent) {
         KeyEventKind::Long => match ev.key {
             KeyId::Asterisk => app.key_lock = !app.key_lock,
             KeyId::Pound => scan::enter(app, syst),
+            KeyId::Vm => {
+                app.settings.volume = (app.settings.volume + 1) & 3;
+                app.radio.set_volume_level(syst, app.settings.volume);
+                app.save_settings();
+            }
             KeyId::Side1 | KeyId::Side2 | KeyId::Band => {
                 let func = keyfn::from_u8(long_function(app, ev.key));
                 keyfn::invoke(app, syst, func);

@@ -484,6 +484,8 @@ pub struct Settings {
     pub theme: u8,
     /// Most recently selected dark palette, in bits 4..5.
     pub dark_theme: u8,
+    /// User volume level 0..=3 (0 = loudest); stored in buf[30] bits 6-7.
+    pub volume: u8,
     /// Forced off whenever `boot_display_mode` is 0.
     pub boot_sound_enabled: bool,
 
@@ -549,6 +551,7 @@ impl Settings {
         boot_display_mode: 2,
         theme: 0,
         dark_theme: 0,
+        volume: 0,
         boot_sound_enabled: true,
         boot_text_line1: [0; 16],
         boot_text_line2: [0; 16],
@@ -592,6 +595,7 @@ impl Settings {
             boot_display_mode: (buf[30] & 3).min(2),
             theme: (buf[30] >> 2) & 3,
             dark_theme: ((buf[30] >> 4) & 3).min(2),
+            volume: buf[30] >> 6,
             boot_sound_enabled: buf[31] != 0,
             obs_lat: coord_or_unset(
                 i32::from_le_bytes([buf[32], buf[33], buf[34], buf[35]]),
@@ -653,7 +657,7 @@ impl Settings {
         buf[27] = self.band_short;
         buf[28] = self.band_long;
         buf[29] = self.band_lock;
-        buf[30] = self.boot_display_mode | self.theme << 2 | self.dark_theme << 4;
+        buf[30] = self.boot_display_mode | self.theme << 2 | self.dark_theme << 4 | self.volume << 6;
         buf[31] = self.boot_sound_enabled as u8;
         buf[32..36].copy_from_slice(&self.obs_lat.to_le_bytes());
         buf[36..40].copy_from_slice(&self.obs_lon.to_le_bytes());

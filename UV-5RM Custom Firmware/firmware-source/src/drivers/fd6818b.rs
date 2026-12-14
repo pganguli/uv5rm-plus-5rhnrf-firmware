@@ -535,6 +535,8 @@ pub struct Fd6818<'a> {
     current_wide: bool,
     band_uhf: bool,
     squelch_cal: SquelchCal,
+    /// Analog AF DAC gain (low nibble of REG_VOLUME); user volume control.
+    dac_gain: u8,
 }
 
 #[allow(dead_code)]
@@ -552,6 +554,7 @@ impl<'a> Fd6818<'a> {
             pa_target: 100,
             rx_match_bit: SubaudioMatchBit::Ctcss,
             squelch_cal: SquelchCal::DEFAULT,
+            dac_gain: DAC_GAIN as u8,
             tone_active: false,
             current_wide: true,
             band_uhf: true,
@@ -1043,6 +1046,10 @@ impl<'a> Fd6818<'a> {
         self.write_reg(syst, REG_FSK_CONTROL, FSK_CONTROL_BASE);
     }
 
+    pub fn set_dac_gain(&mut self, gain: u8) {
+        self.dac_gain = gain;
+    }
+
     pub fn set_af_out(
         &mut self,
         syst: &mut SYST,
@@ -1079,7 +1086,7 @@ impl<'a> Fd6818<'a> {
             } else {
                 self.vol_narrowband
             } & 0x3F) as u16;
-            0x8000 | (vol << 4) | DAC_GAIN
+            0x8000 | (vol << 4) | self.dac_gain as u16
         };
         self.write_reg(syst, REG_VOLUME, vol_reg);
     }

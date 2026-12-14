@@ -503,6 +503,15 @@ impl<'a> Radio<'a> {
         self.fd6818.set_squelch_level(syst, self.cfg.freq_hz, level);
     }
 
+    /// User volume: 0 = loudest (stock DAC gain 15) .. 3 = quietest.
+    pub fn set_volume_level(&mut self, syst: &mut SYST, level: u8) {
+        const GAINS: [u8; 4] = [15, 10, 6, 2];
+        self.fd6818.set_dac_gain(GAINS[(level & 3) as usize]);
+        if self.audio_open {
+            self.fd6818.set_af_out(syst, AfOutState::RxAudio, self.cfg.wide_band, self.cfg.modulation);
+        }
+    }
+
     pub fn set_tail_elimination(&mut self, enabled: bool) {
         self.tail_elimination = enabled;
     }
