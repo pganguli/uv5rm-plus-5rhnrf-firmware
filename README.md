@@ -1,3 +1,6 @@
+> **This fork is for Baofeng UV-5RM Plus radios with ID `5RHNRF`.**
+> Start with [nrf/README.md](nrf/README.md). The text below is the upstream AR-5RM README.
+
 # AR-5RM Radio Mod
 This repo contains new firmware for Baofeng UV5-RM radios adding new apps including texting. CAUTION: CHIRP will no longer work so use the included apps to program channels and categories
 
