@@ -36,7 +36,7 @@ def node_end(s, i):
     - anything else (statement, field, match arm, const): up to the first `;`/`,` at
       depth 0, or just before a closing bracket of the enclosing list/block.
     """
-    item = re.match(r"(pub(\([^)]*\))?\s+)?(fn|impl|struct|enum|mod|trait|unsafe fn|const fn)\b", s[i:])
+    item = re.match(r'(pub(\([^)]*\))?\s+)?((const\s+|unsafe\s+)?(extern\s+"C"\s+)?fn|impl|struct|enum|mod|trait)\b', s[i:])
     # control-flow statements end at their closing brace, like a block
     block = s[i] == "{" or re.match(r"(if|for|while|loop|match)\b", s[i:]) is not None
     depth, j, in_str = 0, i, False

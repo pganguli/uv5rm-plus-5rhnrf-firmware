@@ -17,7 +17,7 @@ import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from prune_nrf_cfg import node_end, skip_ws  # noqa: E402
 
-ITEM = re.compile(r"^(\s*)(pub(\([^)]*\))? )?((const |unsafe )?fn|const|static|struct|enum|type|trait|impl|mod|use)\b", re.M)
+ITEM = re.compile(r"^(\s*)(pub(\([^)]*\))? )?((const |unsafe )?(extern \"C\" )?fn|const|static|struct|enum|type|trait|impl|mod|use)\b", re.M)
 PRE = re.compile(r"^\s*(///|//!|//|#\[|#!\[)")
 
 
