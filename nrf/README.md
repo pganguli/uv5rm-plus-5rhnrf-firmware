@@ -18,24 +18,20 @@ This guide gives the details for each step of the quick start in
 
 Continue only if the ID is `5RHNRF`.
 
-## 2. Build
+## 2. Get the tools and the firmware
 
-You need [Nix](https://nixos.org/download) with flakes enabled.
-
-```sh
-git clone https://github.com/amoxu/Baofeng-UV-5RM-5RH-RE ../Baofeng-UV-5RM-5RH-RE
-nrf/build.sh ../Baofeng-UV-5RM-5RH-RE/factory_firmware
-```
-
-The result is `nrf/out/fw.BF`. The second repository supplies stock images. The
-packager uses them to check its encoder.
+1. Install Python 3 with the `venv` module (Debian/Ubuntu: `python3-venv`). The
+   scripts put their Python packages in `nrf/.venv`. With Nix, the scripts use Nix instead.
+2. Add your user to the group `dialout` (Fedora/Arch: `uucp`). Log out and in again.
+3. Download `5rhnrf-firmware.BF` from the
+   [latest release](https://github.com/pganguli/uv5rm-plus-5rhnrf-firmware/releases/latest).
+   Or build it (see [../README.md](../README.md#build)). A build writes `nrf/out/fw.BF`.
 
 ## 3. Back up (stock firmware only, one time)
 
-1. Add your user to the group `dialout` (access to the cable).
-2. Connect the cable. Push the plug fully into the radio.
-3. Turn the radio on. Wait for the main screen.
-4. Run `nrf/backup.sh`. If the cable is not `/dev/ttyUSB0`, give the port:
+1. Connect the cable. Push the plug fully into the radio.
+2. Turn the radio on. Wait for the main screen.
+3. Run `nrf/backup.sh`. If the cable is not `/dev/ttyUSB0`, give the port:
    `nrf/backup.sh /dev/ttyACM0`.
 
 The script writes `backup-<date>/`. Keep it in a safe place. The calibration read works
@@ -46,12 +42,20 @@ only on the stock firmware.
 1. Remove the battery.
 2. Hold the two small side keys (not PTT).
 3. Install the battery. The screen stays black: the radio is in bootloader mode.
-4. Run `nrf/flash.sh`.
+4. Run `nrf/flash.sh 5rhnrf-firmware.BF`. For your own build, run `nrf/flash.sh`.
 
 The radio restarts with the new firmware. The bootloader is never changed. If a flash
 fails, do this step again.
 
-## 5. Make a full flash image (optional, one time)
+## 5. Install the apps (one time)
+
+1. Wait for the main screen.
+2. Run `nrf/install_apps.sh`.
+
+The script installs nine apps (Settings, Text, FM, Spectrum, ...) into empty slots. It
+reads every byte back. It does not change channels or settings.
+
+## 6. Make a full flash image (optional, one time)
 
 Do this after the first start of the custom firmware. The radio must show the main screen.
 
@@ -59,6 +63,7 @@ Do this after the first start of the custom firmware. The radio must show the ma
 nix develop path:nrf -c python3 nrf/tools/spi_dump.py /dev/ttyUSB0 spi_dump.bin
 ```
 
+Without Nix, use `nrf/.venv/bin/python3` instead of `nix develop path:nrf -c python3`.
 The read takes about 5 minutes. It reads only.
 
 ## Use the radio
@@ -78,6 +83,8 @@ The read takes about 5 minutes. It reads only.
 | "TX PROHIBITED" | Set **TXINH** to off. |
 | The screen freezes after a flash | Flash a previous image. The bootloader always works. |
 | The speaker is silent | Remove the plug from the K1 jack. A plug mutes the speaker. |
+| `install_apps.sh` reports too few empty slots | The apps are already installed. Nothing to do. |
+| The scripts cannot open the port | Add your user to `dialout` (or `uucp`). Log out and in again. |
 | CHIRP cannot connect | This is normal. The custom firmware uses a different protocol. |
 
 ## Known gaps

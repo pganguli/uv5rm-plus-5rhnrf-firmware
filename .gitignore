@@ -19,3 +19,6 @@ nrf/out/
 
 # Personal radio backups made by nrf/backup.sh
 backup-*/
+
+# Python tools for builds without Nix (nrf/env.sh)
+nrf/.venv/

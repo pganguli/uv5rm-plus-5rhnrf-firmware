@@ -25,16 +25,18 @@ Other folders:
 |---|---|
 | `firmware-source/apps/` | Apps that run from SPI flash (Settings, Text, FM, ...) |
 | `firmware-source/abi/` | The interface between the firmware and the apps |
-| `source-changes/` | Upstream PC tools: flash, read, CPS, packaging |
+| `source-changes/` | Upstream PC tools: flash, read, CPS, app install, packaging |
 | `nrf/` | This fork: build, tools, documents, backups |
 
 ## Build
 
-`nrf/build.sh` does all steps. It starts the Nix shell from `nrf/flake.nix` itself.
+`nrf/build.sh` does all steps. `nrf/env.sh` sets up the tools: the Nix shell from
+`nrf/flake.nix` if Nix is installed, else rustup and a Python venv (`nrf/.venv`).
+Both give the same binary. `NRF_NO_NIX=1` forces the rustup path.
 
 | Setting | Value |
 |---|---|
-| Toolchain | Nightly, pinned in `flake.nix`. `NRF_STABLE=1` selects stable Rust (3.5 KB larger). |
+| Toolchain | Nightly, pinned in `flake.nix` and `env.sh` (keep them equal). `NRF_STABLE=1` selects stable Rust (3.5 KB larger). |
 | Profile | `opt-level="z"`, fat LTO, one codegen unit |
 | Nightly only | `-Zbuild-std=core`, `-Cpanic=immediate-abort` |
 | Flags | Machine outliner, identical-code folding (`--icf=all`) |
@@ -80,6 +82,14 @@ The RF code follows the stock 5RH NRF v0.14 firmware. Decrypt it with
 [Baofeng-UV-5RM-5RH-RE](https://github.com/amoxu/Baofeng-UV-5RM-5RH-RE). Load the result
 as ARM Thumb at `0x08001000`. [STOCK-PARITY.md](STOCK-PARITY.md) lists the compared
 routines and values.
+
+## Release
+
+1. Build with `nrf/build.sh ../Baofeng-UV-5RM-5RH-RE/factory_firmware`.
+2. Flash and do the radio test.
+3. Tag the commit (`vX.Y.Z`) and push the tag.
+4. `gh release create vX.Y.Z` with the image as `5rhnrf-firmware.BF` and its `SHA256SUMS`.
+   Keep the file name: the README links to `releases/latest`.
 
 ## Tools
 

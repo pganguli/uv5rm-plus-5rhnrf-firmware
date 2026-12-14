@@ -1,4 +1,6 @@
-> Upstream README, kept for reference. The prebuilt `.BF` images it names are not in this fork; get them from upstream, or build with `nrf/build.sh`.
+> Upstream README, kept for reference. Some files it names are not in this fork: the
+> prebuilt `.BF` images, the logo and tune tools, the channel uploader, the scan builder,
+> the simulator and the emulator. Get them from upstream if you need them.
 
 # AR-5RM Radio Mod
 This repo contains new firmware for Baofeng UV5-RM radios adding new apps including texting. CAUTION: CHIRP will no longer work so use the included apps to program channels and categories
