@@ -101,7 +101,7 @@ impl<'a> Radio<'a> {
         self.fd6818.set_tx_band_off(syst);
         self.fd6818.power_rx(syst);
         self.rf_parked = false;
-        self.fd6818.set_scramble(syst, self.scramble_level);
+        self.fd6818.set_stock_deviation(syst);
         let tuned_freq_hz = if self.cfg.modulation == Modulation::Usb {
             self.cfg.freq_hz.saturating_add_signed(self.rit_offset_hz)
         } else {
@@ -162,7 +162,7 @@ impl<'a> Radio<'a> {
         self.fd6818.set_frequency_hz(syst, self.cfg.tx_freq_hz);
         self.fd6818.set_wide_bandwidth(syst, self.cfg.wide_band);
         self.fd6818.set_subaudio_tx(syst, self.cfg.subaudio_tx);
-        self.fd6818.set_scramble(syst, self.scramble_level);
+        self.fd6818.set_stock_deviation(syst);
         self.fd6818.apply_tx_mic_gain(syst);
         self.fd6818.tx_on(syst);
         self.fd6818.pa_enable(syst, self.cfg.tx_freq_hz, self.cfg.power);

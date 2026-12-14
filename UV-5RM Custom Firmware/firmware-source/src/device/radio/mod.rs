@@ -275,7 +275,6 @@ pub struct Radio<'a> {
     rptrl: u8,
     beeps_enabled: bool,
     roger_tone: RogerTone,
-    scramble_level: u8,
 
     rit_offset_hz: i32,
 
@@ -323,7 +322,6 @@ impl<'a> Radio<'a> {
             rptrl: 0,
             beeps_enabled: true,
             roger_tone: RogerTone::Off,
-            scramble_level: 0,
             rit_offset_hz: 0,
             audio_open: false,
             sq_debounce: 0,
@@ -423,11 +421,6 @@ impl<'a> Radio<'a> {
 
     pub fn set_roger_tone(&mut self, tone: RogerTone) {
         self.roger_tone = tone;
-    }
-
-    pub fn set_scramble_level(&mut self, syst: &mut SYST, level: u8) {
-        self.scramble_level = level;
-        self.fd6818.set_scramble(syst, level);
     }
 
     pub fn set_rit_offset(&mut self, hz: i32) {

@@ -1,23 +1,18 @@
-//! AF output routing, volume, demodulation mode, AF filters and scrambler.
+//! AF output routing, volume, demodulation mode, AF filters and TX deviation.
 
 use super::*;
 
 #[allow(dead_code)]
 impl<'a> Fd6818<'a> {
-    /// Selects a voice-inversion scramble group. `group == 0` turns
-    /// scrambling off; `1..=3` selects a group
-    pub fn set_scramble(&mut self, syst: &mut SYST, group: u8) {
+    /// Scrambler off and stock TX deviation, as the stock 5RH NRF v0.14 routine at
+    /// 0x08009E3C does with the scrambler disabled: clear REG_SCRAMBLE bit 1 and
+    /// set REG_DEVIATION's low 12 bits, keeping the top nibble. Run on every
+    /// RX/TX/tone setup, like stock.
+    pub fn set_stock_deviation(&mut self, syst: &mut SYST) {
         let scramble_reg = self.read_reg(syst, REG_SCRAMBLE);
-        if group == 0 {
-            self.write_reg(syst, REG_SCRAMBLE, scramble_reg & !0x0002);
-            self.write_reg(syst, REG_DEVIATION, DEVIATION_VALUE);
-        } else {
-            let idx = (group.min(3) - 1) as usize;
-            self.write_reg(syst, REG_SCRAMBLE, scramble_reg | 0x0002);
-            self.write_reg(syst, REG_TONE_FREQ, SCRAMBLE_TABLE[idx]);
-            let dev = self.read_reg(syst, REG_DEVIATION) & 0xF000;
-            self.write_reg(syst, REG_DEVIATION, dev | DEVIATION_SCRAMBLE_VALUE);
-        }
+        self.write_reg(syst, REG_SCRAMBLE, scramble_reg & !0x0002);
+        let dev = self.read_reg(syst, REG_DEVIATION) & 0xF000;
+        self.write_reg(syst, REG_DEVIATION, dev | DEVIATION_LOW_BITS);
     }
 
     pub fn set_dac_gain(&mut self, gain: u8) {

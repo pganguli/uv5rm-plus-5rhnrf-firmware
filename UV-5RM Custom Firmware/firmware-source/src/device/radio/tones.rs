@@ -17,7 +17,7 @@ impl<'a> Radio<'a> {
             delay::ms(syst, GAP_MS);
         }
         self.fd6818.exit_dtmf_mode(syst);
-        self.fd6818.set_scramble(syst, self.scramble_level);
+        self.fd6818.set_stock_deviation(syst);
         self.fd6818.enter_dtmf_mode(syst, false);
     }
 
@@ -102,7 +102,7 @@ impl<'a> Radio<'a> {
             self.cfg.wide_band,
             self.cfg.modulation,
         );
-        self.fd6818.set_scramble(syst, self.scramble_level);
+        self.fd6818.set_stock_deviation(syst);
         if local_speaker {
             self.set_speaker(self.audio_open);
         }
@@ -114,7 +114,7 @@ impl<'a> Radio<'a> {
 
     pub fn rtone_off(&mut self, syst: &mut SYST) {
         self.fd6818.tx_single_tone_off(syst, true);
-        self.fd6818.set_scramble(syst, self.scramble_level);
+        self.fd6818.set_stock_deviation(syst);
     }
 
 

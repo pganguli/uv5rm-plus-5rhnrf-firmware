@@ -328,14 +328,10 @@ pub(super) const TONE_GAIN_ON_BITS: u16 = 0x8000 | (60 << 8);
 /// what the repeater-access tone and roger beep use
 pub(super) const STATE_TONE: u16 = 0x0302;
 pub(super) const STATE_TX_TONE: u16 = 0xC3FA;
-/// Voice-inversion scramble groups.
-/// FIXME: the 4th value
-pub(super) const SCRAMBLE_TABLE: [u16; 3] = [0x8517, 0x770E, 0x7A90];
-/// `REG_DEVIATION` value while a scramble group is active (vs
-/// `DEVIATION_VALUE` normally). Not sourced from a confirmed BK4829
-/// reference (the driver this was cross-checked against has no scramble
-/// feature) -- carried over from BK4819 unverified.
-pub(super) const DEVIATION_SCRAMBLE_VALUE: u16 = 0x0450;
+/// REG_DEVIATION low 12 bits with the scrambler off, from the stock 5RH NRF v0.14
+/// routine at 0x08009E3C (`0x40 = (0x40 & 0xF000) | 0x04E0`). The scrambler itself
+/// is not implemented (voice inversion isn't allowed on amateur bands).
+pub(super) const DEVIATION_LOW_BITS: u16 = 0x04E0;
 /// 26 MHz xtal calibration table
 /// The index is derived from the XTAL_ADJUST byte in spi flash
 /// Entry 8 corresponds to the nominal frequency (no correction)
@@ -350,6 +346,5 @@ pub(super) const POWER_RX_VALUE: u16 = 0x1F0F;
 /// `POWER_UP_VALUE` but with the low nibble (xtal-osc enable + bandgap-ref
 /// enable) cleared
 pub(super) const POWER_SLEEP_VALUE: u16 = POWER_UP_VALUE & 0xFFF0;
-pub(super) const DEVIATION_VALUE: u16 = 0x3516;
 pub(super) const MIC_SENS_VALUE: u16 = 0xE920;
 pub(super) const DAC_GAIN: u16 = 15;

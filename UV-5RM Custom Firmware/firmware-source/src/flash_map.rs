@@ -451,7 +451,8 @@ pub struct Settings {
     pub beeps_switch: bool,
     /// `txOffTone`: 0 = off, 1 = roger beep, 2 = MDC1200 burst.
     pub roger_tone: u8,
-    /// `scarmble`: voice-inversion scramble group, 0 (off) - 3.
+    /// `scarmble`: voice-inversion scramble group, 0 (off) - 3. Kept for the
+    /// settings layout; ignored (the scrambler is not implemented).
     pub scramble_level: u8,
     /// Repeater-access tone selection, 0-3: 1000/1450/1750/2100 Hz.
     pub rtone: u8,
