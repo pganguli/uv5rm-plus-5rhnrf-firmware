@@ -1,14 +1,12 @@
-# 5RHNRF firmware (Baofeng UV-5RM Plus)
+# Full guide
 
-Custom firmware for Baofeng UV-5RM Plus radios with the hardware ID `5RHNRF`. It is a
-fork of the [AR-5RM NRF firmware](https://github.com/tpsmonitoruoche2024-web/AR-5RM-MDC1200).
-The RF setup matches the stock firmware (see [STOCK-PARITY.md](STOCK-PARITY.md)).
-License: GPL-3.0.
+This guide gives the details for each step of the quick start in
+[../README.md](../README.md). Run all commands in the repository root.
 
 > **Warning**
 > - You cannot go back to the stock firmware. No stock image exists for this hardware.
-> - Make the backups in step 4 before you flash. They are the only copy of your
->   radio's calibration.
+> - Make the backup in step 3 before you flash. It is the only copy of your radio's
+>   calibration.
 > - Transmit only on frequencies that your license permits.
 > - This firmware is tested on one radio only.
 
@@ -20,59 +18,45 @@ License: GPL-3.0.
 
 Continue only if the ID is `5RHNRF`.
 
-## 2. Get the equipment
+## 2. Build
 
-- A Linux computer with [Nix](https://nixos.org/download) (flakes enabled).
-- A K1 programming cable (CH340 USB cable or AIOC). Add your user to the group `dialout`.
-- A charged battery.
-
-## 3. Build the firmware
+You need [Nix](https://nixos.org/download) with flakes enabled.
 
 ```sh
 git clone https://github.com/amoxu/Baofeng-UV-5RM-5RH-RE ../Baofeng-UV-5RM-5RH-RE
 nrf/build.sh ../Baofeng-UV-5RM-5RH-RE/factory_firmware
 ```
 
-Run the commands from the root of this repository. The result is `nrf/out/fw.BF`.
-The second repository supplies stock images that the packager uses to check its encoder.
+The result is `nrf/out/fw.BF`. The second repository supplies stock images. The
+packager uses them to check its encoder.
 
-## 4. Back up the radio (stock firmware only, one time)
+## 3. Back up (stock firmware only, one time)
 
-1. Connect the cable. Push the plug fully into the radio.
-2. Turn the radio on. Wait for the main screen.
-3. Open the tool shell: `nix develop path:nrf`
-4. Run:
+1. Add your user to the group `dialout` (access to the cable).
+2. Connect the cable. Push the plug fully into the radio.
+3. Turn the radio on. Wait for the main screen.
+4. Run `nrf/backup.sh`. If the cable is not `/dev/ttyUSB0`, give the port:
+   `nrf/backup.sh /dev/ttyACM0`.
 
-```sh
-T="UV-5RM Custom Firmware/source-changes"
-python3 "$T/radio_read.py" /dev/ttyUSB0 backup/factory_memory.img
-python3 "$T/radio_read.py" /dev/ttyUSB0 backup/calibration.img --calibration
-```
+The script writes `backup-<date>/`. Keep it in a safe place. The calibration read works
+only on the stock firmware.
 
-Keep the `backup` folder in a safe place. The calibration read works only on the stock firmware.
-
-## 5. Flash the firmware
+## 4. Flash
 
 1. Remove the battery.
 2. Hold the two small side keys (not PTT).
 3. Install the battery. The screen stays black: the radio is in bootloader mode.
-4. In the tool shell, run:
+4. Run `nrf/flash.sh`.
 
-```sh
-python3 "$T/bootloader_probe.py" /dev/ttyUSB0
-python3 "$T/flash_bf.py" nrf/out/fw.BF /dev/ttyUSB0 $(sha256sum nrf/out/fw.BF | cut -c1-64)
-```
+The radio restarts with the new firmware. The bootloader is never changed. If a flash
+fails, do this step again.
 
-5. The radio restarts with the new firmware.
-
-The bootloader is never changed. If a flash fails, do this step again.
-
-## 6. Make a full flash image (one time)
+## 5. Make a full flash image (optional, one time)
 
 Do this after the first start of the custom firmware. The radio must show the main screen.
 
 ```sh
-python3 nrf/tools/spi_dump.py /dev/ttyUSB0 backup/spi_dump.bin
+nix develop path:nrf -c python3 nrf/tools/spi_dump.py /dev/ttyUSB0 spi_dump.bin
 ```
 
 The read takes about 5 minutes. It reads only.
@@ -90,7 +74,7 @@ The read takes about 5 minutes. It reads only.
 
 | Problem | Action |
 |---|---|
-| `bootloader_probe.py` gets no answer | Push the plug fully in. Do the bootloader steps again. |
+| `nrf/flash.sh` gets no answer | Push the plug fully in. Do the bootloader steps again. |
 | "TX PROHIBITED" | Set **TXINH** to off. |
 | The screen freezes after a flash | Flash a previous image. The bootloader always works. |
 | The speaker is silent | Remove the plug from the K1 jack. A plug mutes the speaker. |
