@@ -22,7 +22,7 @@ against the stock firmware and what is still open.
 
 ## Changes from upstream 271f9a6
 
-One commit each, in order (see `git log 271f9a6..main`):
+In order (see `git log 271f9a6..main` for the reasoning and stock addresses):
 
 1. **High/Mid TX power** (port of upstream f944812): factory APC tables, driver gain
    0xFF at High/Mid as in the stock PA routine. TX inhibit still forced on at boot.
@@ -34,7 +34,18 @@ One commit each, in order (see `git log 271f9a6..main`):
    de-emphasis and 3 kHz LPF on).
 6. **MCU clocked from the 16 MHz crystal at 104 MHz** like stock, with a HICK fallback.
 7. **5RHNRF-only source:** the non-NRF board code is removed.
-8. **Dead code removed;** 2 compiler warnings left on purpose.
+8. **Dead code removed**, including code hidden behind `allow(dead_code)` (driver
+   register maps and the SPI-flash format description are kept on purpose).
+9. **Reorganised:** the RF driver, `Radio`, `App`, the app API (`app/overlay`) and the
+   standby screen are split into topic modules (pure moves, checked with
+   `tools/move_check.py`).
+10. **ANI / PTT-ID machine ID and separator** read from the stored DTMF settings
+    (was hard-coded to 000).
+11. **Scrambler removed; stock TX deviation:** every RX/TX setup now does what the
+    stock routine at 0x08009E3C does with the scrambler off.
+12. **Toolchain:** crates updated, Rust 1.100.1 stable, and a pinned nightly build
+    (default) that rebuilds `core` for size with immediate-abort panics: about 4 KB of
+    flash free. No compiler warnings.
 
 ## Build
 
@@ -43,10 +54,17 @@ Needs Nix with flakes. From the repo root:
 ```sh
 nrf/build.sh                                   # -> nrf/out/fw.bin, fw.elf
 nrf/build.sh ~/src/Baofeng-UV-5RM-5RH-RE/factory_firmware   # also -> nrf/out/fw.BF
+NRF_STABLE=1 nrf/build.sh                      # same, with the stable toolchain
 ```
 
-The dev shell pins Rust 1.99.1 so builds reproduce: commit `a7502af` builds to
-`fw.bin` sha256 `3acc1f4baee3992b…`.
+The default build uses the nightly toolchain pinned in `flake.nix` (2026-12-13) with
+`-Zbuild-std=core` and `-Cpanic=immediate-abort`; `NRF_STABLE=1` uses pinned stable
+Rust 1.100.1 (about 3.5 KB larger). Both use `opt-level="z"`, fat LTO, one codegen unit,
+the machine outliner (2 rounds) and identical-code folding. Builds reproduce
+byte-for-byte for a given commit and toolchain.
+
+A panic (firmware bug) stops the radio either way: immediate-abort traps to the fault
+handler, which loops.
 
 ## Flash (Linux, any K1 programming cable)
 
@@ -81,7 +99,11 @@ are responsible for staying in bands you are licensed for.
 |---|---|
 | `tools/spi_dump.py` | Read-only 2 MB SPI flash dump via the firmware's raw-read command |
 | `tools/equiv_check.py` | Show two builds are functionally equivalent (same functions and code modulo addresses) |
-| `tools/prune_nrf_cfg.py` | The script that folded the `ar5rm-nrf` feature in (commit 7) |
+| `tools/move_check.py` | Proves a refactor only moved items (same text, other files), for code moves the binary check can't judge |
+| `tools/verify_refactor.sh` | Builds a base commit and the working tree without outliner/ICF and runs `equiv_check.py` |
+| `tools/split_impl.py`, `tools/split_free.py` | Split a type's `impl` / a module's functions into topic files (`tools/splits/*.json`) |
+| `tools/split_fd6818b.py` | The one-off splitter used for the RF driver |
+| `tools/prune_nrf_cfg.py` | The script that folded the `ar5rm-nrf` feature in |
 | `tools/remove_dead.py` | Deletes items rustc reports as dead code, from `--message-format=json` output |
 
 ## Known gaps vs stock

@@ -23,18 +23,18 @@ after v0.14 is not reflected here. The stock register-write helper is at `0x0800
 | TX key-up order | `0x08008FA0` / `0x08009F48` | switches off, wake, idle, freq + bandwidth, sub-audio, TX state, APC lookup, PA on, TX switch on |
 | RX return | `0x08008E48` / `0x08009AE8` | switches off, RX power word, idle, freq, squelch, sub-audio, RX state |
 | Bandwidth | `0x08009738` | `0x43` = `0x4048` / `0x3028` |
+| TX deviation / scrambler | `0x08009E3C` | scrambler off: `0x31 &= ~2`, `0x40 = (rd & 0xF000) \| 0x04E0`, run on every RX/TX setup (on: `0x31 \|= 2`, tone from a 9-entry table, `\| 0x0450`; not implemented) |
 | Sub-audio / tail / DCS / MDC / FSK | various | `0x52=0x0292`, tail `0x0471`, DCS baud `0x0AD7`, MDC `0x37C3`/`0x00B4`/`0x1B00` |
 | MCU clock | `SystemInit` `0x0800C080` -> `0x0800B5C8` | HEXT 16 MHz, PLL /2 x13 = 104 MHz, `PLL_FREF=2`, flash PSR `0x153`, buses /1; USART1 `BAUDR=0x387` (`0x0800C7FA`) confirms 104 MHz |
 
 ## Different or unverified
 
 - **Beep volume:** stock writes `0x48=0x800F` for beeps; this firmware uses `0xB8A2`.
-- **Two stock TX helpers** (`0x080096C4`, `0x08009E3C`, mic/scramble setup) were matched
-  by role, not decoded.
+- **Stock TX helper `0x080096C4`** (mic setup) was matched by role, not decoded.
 - **Power-save duty cycle** is the project's own.
 - **DTMF decode** (stock enables `0x24=0x8A7F`): not implemented.
 - **Frequency-scan register** `0x32=0x8245` (used for scan and frequency copy): unused.
-- **Crystal-trim table, AM squelch, scrambler table:** project's own, not from stock.
+- **Crystal-trim table, AM squelch:** project's own, not from stock.
 - **Clock fallback:** stock stays at 8 MHz HICK without PLL if the crystal fails; this
   firmware falls back to HICK/2 x26 = 104 MHz.
 - **TX power and spectrum** have never been measured on a meter or analyser.
