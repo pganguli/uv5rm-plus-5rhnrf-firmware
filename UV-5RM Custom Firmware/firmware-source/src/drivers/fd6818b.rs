@@ -1468,8 +1468,15 @@ impl<'a> Fd6818<'a> {
         af_tx_300hz: u8,
         af_tx_3khz: u8,
     ) {
-        self.set_af_response(syst, false, false, af_rx_300hz & 0x07);
-        self.set_af_response(syst, false, true, af_rx_3khz & 0x07);
+        // Stock NRF firmware never writes the RX AF response registers
+        // (0x75/0x54/0x55): leave them at the chip's reset defaults.
+        #[cfg(not(feature = "ar5rm-nrf"))]
+        {
+            self.set_af_response(syst, false, false, af_rx_300hz & 0x07);
+            self.set_af_response(syst, false, true, af_rx_3khz & 0x07);
+        }
+        #[cfg(feature = "ar5rm-nrf")]
+        let _ = (af_rx_300hz, af_rx_3khz);
         // TX AF response: fixed values from the stock 5RH NRF v0.14 init
         // (0x08008C38..0x08008C52), which never calibrates these.
         #[cfg(feature = "ar5rm-nrf")]
@@ -1680,6 +1687,9 @@ impl<'a> Fd6818<'a> {
         let prefix = self.state_on_prefix();
         self.write_reg(syst, REG_STATE, prefix);
         self.write_reg(syst, REG_STATE, STATE_RX_ON);
+        // Stock NRF firmware never writes REG 0x2B (all RX/TX AF filters and
+        // de-emphasis stay at their reset-default "on" state).
+        #[cfg(not(feature = "ar5rm-nrf"))]
         self.write_reg(syst, REG_AF_FILTER, AF_FILTER_RX_VALUE);
         self.select_band(syst);
     }
