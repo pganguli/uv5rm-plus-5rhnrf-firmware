@@ -13,3 +13,6 @@ __pycache__/
 # nrf/ build outputs
 target/
 nrf/out/
+
+# This radio's factory backups are kept on purpose: nrf/radio-backups/README.md
+!nrf/radio-backups/**
