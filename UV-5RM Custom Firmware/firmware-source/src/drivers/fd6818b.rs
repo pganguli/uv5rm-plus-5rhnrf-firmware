@@ -1470,8 +1470,20 @@ impl<'a> Fd6818<'a> {
     ) {
         self.set_af_response(syst, false, false, af_rx_300hz & 0x07);
         self.set_af_response(syst, false, true, af_rx_3khz & 0x07);
-        self.set_af_response(syst, true, false, af_tx_300hz & 0x07);
-        self.set_af_response(syst, true, true, af_tx_3khz & 0x07);
+        // TX AF response: fixed values from the stock 5RH NRF v0.14 init
+        // (0x08008C38..0x08008C52), which never calibrates these.
+        #[cfg(feature = "ar5rm-nrf")]
+        {
+            let _ = (af_tx_300hz, af_tx_3khz);
+            self.write_reg(syst, REG_AF_TX_3K, 0xFA02);
+            self.write_reg(syst, REG_AF_TX_300_D1, 0x8F88);
+            self.write_reg(syst, REG_AF_TX_300_D2, 0x3201);
+        }
+        #[cfg(not(feature = "ar5rm-nrf"))]
+        {
+            self.set_af_response(syst, true, false, af_tx_300hz & 0x07);
+            self.set_af_response(syst, true, true, af_tx_3khz & 0x07);
+        }
     }
 
     // --- bus primitives ---
