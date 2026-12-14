@@ -59,7 +59,6 @@ pub(super) fn invoke(app: &mut App, syst: &mut SYST, func: KeyFunction) {
         KeyFunction::Scan => scan::enter(app, syst),
         KeyFunction::Power => app.toggle_power(syst),
         KeyFunction::Flashlight => app.flashlight.toggle(),
-        // TODO: search
         KeyFunction::Reverse => app.toggle_reverse(syst),
     }
 }
