@@ -1,3 +1,5 @@
+//! Flashlight on/off state.
+
 use crate::board;
 use at32f421_pac as pac;
 

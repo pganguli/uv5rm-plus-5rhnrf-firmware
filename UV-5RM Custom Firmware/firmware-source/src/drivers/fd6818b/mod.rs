@@ -1,3 +1,5 @@
+//! FD6818 (BK4819-family) RF transceiver driver: types, the `Fd6818` struct, calibration setters and the three-wire bus.
+
 use crate::board;
 use crate::hal::delay;
 use at32f421_pac as pac;

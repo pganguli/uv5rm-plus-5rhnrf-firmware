@@ -1,3 +1,5 @@
+//! Keypad matrix pins (columns PB8-11, rows PB3-6) and the side key on PA15.
+
 use at32f421_pac as pac;
 
 const COL_MASK: u32 = 0x0F00; // PB8-11

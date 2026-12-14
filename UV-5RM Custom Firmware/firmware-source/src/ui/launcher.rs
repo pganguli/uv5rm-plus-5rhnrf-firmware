@@ -1,3 +1,5 @@
+//! App menu screen (list of installed apps).
+
 use super::list::{draw_list, Cache, ListSource};
 use crate::app;
 use embedded_graphics::mono_font::ascii::FONT_5X8;

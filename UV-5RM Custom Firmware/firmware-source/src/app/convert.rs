@@ -1,3 +1,5 @@
+//! Conversions between stored record fields and runtime types (power, sub-audio tones, channel names, display modes).
+
 use crate::device::keypad::KeyId;
 use crate::device::radio::{Modulation, Power, SubAudio};
 use crate::flash_map;

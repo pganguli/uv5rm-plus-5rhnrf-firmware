@@ -1,3 +1,5 @@
+//! Background images (boot logo, home background) streamed from SPI flash, optionally dimmed.
+
 use crate::flash_map::addr::{BACKGROUND_ADDR, BACKGROUND_MARKER_ADDR, BOOT_LOGO_ADDR};
 use embedded_graphics::pixelcolor::raw::RawU16;
 use embedded_graphics::pixelcolor::Rgb565;

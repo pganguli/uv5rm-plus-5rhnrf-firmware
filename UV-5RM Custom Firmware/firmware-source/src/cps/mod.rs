@@ -1,3 +1,5 @@
+//! Programming (CPS) protocol over the K1 cable: handshake, channel/settings/logo/app reads and writes, raw flash reads.
+
 mod frame;
 
 use cortex_m::peripheral::syst::SystClkSource;

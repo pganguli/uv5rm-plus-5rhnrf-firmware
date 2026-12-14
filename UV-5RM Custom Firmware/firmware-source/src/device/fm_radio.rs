@@ -1,3 +1,5 @@
+//! FM broadcast radio wrapper around the RDA5807 driver.
+
 use at32f421_pac as pac;
 use cortex_m::peripheral::SYST;
 

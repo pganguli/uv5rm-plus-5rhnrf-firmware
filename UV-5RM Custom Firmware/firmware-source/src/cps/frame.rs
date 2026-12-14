@@ -1,3 +1,5 @@
+//! CPS frame format: header byte, command codes, CRC16 and the byte-at-a-time decoder.
+
 use crate::hal::wear_leveled::crc16_xmodem;
 
 pub const HEADER: u8 = 0xA6;

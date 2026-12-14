@@ -1,3 +1,5 @@
+//! 'Programming' screen shown during a CPS session.
+
 use crate::ui::rounded_font::FONT_9X18;
 use embedded_graphics::mono_font::MonoTextStyle;
 use embedded_graphics::pixelcolor::Rgb565;

@@ -1,3 +1,5 @@
+//! SPI-flash layout: addresses of every stored region (channels, VFO, settings, DTMF/ANI, calibration, logo, apps) and the record encodings.
+
 // Describes the SPI-flash layout (addresses, record formats, encoders). Not every
 // field or encoder is used by this firmware yet; kept as documentation of the format.
 #![allow(dead_code)]

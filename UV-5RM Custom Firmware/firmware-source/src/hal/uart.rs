@@ -1,3 +1,5 @@
+//! USART1 on the K1 jack: interrupt-driven RX ring buffer and blocking TX.
+
 use core::cell::RefCell;
 use cortex_m::interrupt::Mutex;
 

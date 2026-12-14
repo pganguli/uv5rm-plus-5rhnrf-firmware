@@ -1,3 +1,5 @@
+//! TX/RX LED pins (PA13/PA14, also the SWD pins).
+
 use at32f421_pac as pac;
 
 const TX_LED_BIT: u32 = 1 << 13; // PA13

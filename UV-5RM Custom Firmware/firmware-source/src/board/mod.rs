@@ -1,3 +1,5 @@
+//! Board pin map: which MCU pins drive which part (GPIO setup and bit-level helpers per peripheral).
+
 mod flashlight;
 mod fm;
 mod keypad;

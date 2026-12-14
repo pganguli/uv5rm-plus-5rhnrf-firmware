@@ -1,3 +1,5 @@
+//! Overlay app runtime: loads an app from SPI flash into the RAM arena, calls it, handles faults; holds the `Api` table apps call.
+
 use crate::ui::rounded_font::FONT_9X18;
 use core::mem::MaybeUninit;
 

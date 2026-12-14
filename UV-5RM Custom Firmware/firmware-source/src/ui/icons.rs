@@ -1,3 +1,5 @@
+//! Small vector icons (battery and outlines).
+
 use embedded_graphics::pixelcolor::Rgb565;
 use embedded_graphics::prelude::*;
 use embedded_graphics::primitives::{PrimitiveStyle, Rectangle};

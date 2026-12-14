@@ -1,3 +1,5 @@
+//! SPI NOR flash driver (25-series): read, page program, sector erase, plus the user-area remapping at 0x1A0000.
+
 use crate::board;
 use at32f421_pac as pac;
 

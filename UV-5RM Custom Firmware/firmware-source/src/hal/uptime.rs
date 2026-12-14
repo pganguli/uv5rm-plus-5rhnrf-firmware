@@ -1,3 +1,5 @@
+//! Free-running 100 us uptime counter.
+
 use at32f421_pac as pac;
 
 use crate::hal::clock::SCLK_HZ;

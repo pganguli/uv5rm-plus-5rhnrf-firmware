@@ -1,3 +1,5 @@
+//! LCD and backlight wrappers.
+
 use crate::board;
 use crate::drivers::st7735::St7735;
 use at32f421_pac as pac;

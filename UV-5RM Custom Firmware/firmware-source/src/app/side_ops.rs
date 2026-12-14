@@ -1,3 +1,5 @@
+//! Operations on the active side: stepping, entering frequencies/channels, syncing the radio to the watched side.
+
 use super::modes;
 use cortex_m::peripheral::SYST;
 

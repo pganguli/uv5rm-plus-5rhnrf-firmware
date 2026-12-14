@@ -1,3 +1,5 @@
+//! RDA5807 FM broadcast receiver driver (bit-banged I2C): tune, seek, volume, status.
+
 use crate::board;
 use crate::hal::delay;
 use at32f421_pac as pac;

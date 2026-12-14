@@ -1,3 +1,5 @@
+//! Wear-leveled records in SPI flash (append slots with CRC16, erase only when full).
+
 use crate::drivers::norflash::{NorFlash, SECTOR_SIZE};
 
 pub(crate) fn crc16_xmodem(data: &[u8]) -> u16 {

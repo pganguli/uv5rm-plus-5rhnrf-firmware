@@ -1,3 +1,5 @@
+//! Assignable key functions (monitor, power, FM radio, flashlight, ...) for the side and Band keys.
+
 use super::overlay;
 use super::{scan, App};
 use cortex_m::peripheral::SYST;

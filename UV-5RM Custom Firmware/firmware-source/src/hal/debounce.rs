@@ -1,3 +1,5 @@
+//! Generic input debouncer.
+
 pub struct Debouncer {
     stable: bool,
     candidate: bool,

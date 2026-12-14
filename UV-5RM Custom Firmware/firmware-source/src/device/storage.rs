@@ -1,3 +1,5 @@
+//! Persistent storage on the SPI flash: channels, wear-leveled VFO/settings/FM records, calibration and ANI reads.
+
 
 use crate::drivers::fd6818b::{Power, SquelchCal};
 use crate::drivers::norflash::{NorFlash, PAGE_SIZE, SECTOR_SIZE};

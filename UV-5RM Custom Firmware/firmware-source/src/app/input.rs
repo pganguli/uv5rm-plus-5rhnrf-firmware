@@ -1,3 +1,5 @@
+//! Fixed-width digit accumulator used for frequency, channel and DTMF entry on the keypad.
+
 /// Fixed-width decimal digit accumulator, `N` digits total.
 pub(crate) struct DigitInput<const N: usize> {
     pub(crate) digits: [u8; N],

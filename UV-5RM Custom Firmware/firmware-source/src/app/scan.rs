@@ -1,3 +1,5 @@
+//! Channel/frequency scanning state machine (dwell, lost/found timing, squelch debounce).
+
 use super::{modes, App, ChVfoMode, Mode, MAX_CHANNEL_NUM};
 use crate::device::keypad::{KeyEvent, KeyEventKind, KeyId};
 use crate::device::radio::FreqRanges;

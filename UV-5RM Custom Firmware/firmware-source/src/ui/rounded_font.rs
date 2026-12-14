@@ -1,3 +1,5 @@
+//! Rounded 9x18 font (Nunito ExtraBold, OFL) used for large text.
+
 use embedded_graphics::image::ImageRaw;
 use embedded_graphics::mono_font::{ascii, MonoFont};
 

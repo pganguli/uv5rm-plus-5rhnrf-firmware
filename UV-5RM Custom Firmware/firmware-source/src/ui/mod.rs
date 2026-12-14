@@ -1,3 +1,5 @@
+//! Screen drawing entry point: picks the screen for the current mode and redraws what changed.
+
 pub(crate) mod boot;
 pub(crate) mod cps;
 mod backdrop;

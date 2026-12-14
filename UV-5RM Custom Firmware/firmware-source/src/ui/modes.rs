@@ -1,3 +1,5 @@
+//! Channel-group (modes) menu screen.
+
 use crate::ui::rounded_font::FONT_9X18;
 use super::backdrop::draw_backdrop;
 use super::list::{draw_list, Cache, ListSource};

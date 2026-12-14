@@ -1,3 +1,5 @@
+//! SPI-flash pins (CS PA8, SPI1 on PA5/PA6/PA7).
+
 use at32f421_pac as pac;
 
 const NORFLASH_CS_BIT: u32 = 1 << 8; // PA8

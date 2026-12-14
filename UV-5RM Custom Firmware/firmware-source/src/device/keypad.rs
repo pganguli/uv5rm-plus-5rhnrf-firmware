@@ -1,3 +1,5 @@
+//! Keypad scanning: debounce, short/long press and auto-repeat events, event queue.
+
 use crate::board;
 use crate::hal::delay;
 use crate::hal::uptime;

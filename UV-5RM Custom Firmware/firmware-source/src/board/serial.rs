@@ -1,3 +1,5 @@
+//! K1-jack serial pins: USART1 TX (PA9) and RX/PTT sense (PA10).
+
 use at32f421_pac as pac;
 
 const PTT_BIT: u32 = 1 << 10; // PA10

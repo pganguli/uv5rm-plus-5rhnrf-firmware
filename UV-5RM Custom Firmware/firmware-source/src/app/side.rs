@@ -1,3 +1,5 @@
+//! One side (A or B): VFO/channel configuration, loading from storage, automatic AM for airband.
+
 use super::{
     power_from_raw, power_to_raw, subaudio_from_code, subaudio_to_code,
     ChVfoMode,

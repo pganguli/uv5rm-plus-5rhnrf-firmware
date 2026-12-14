@@ -1,3 +1,5 @@
+//! ST7735 LCD pins (CS PB2, reset PB12, D/C PB14, SPI2 on PB13/PB15) and backlight (PA4).
+
 use at32f421_pac as pac;
 
 const CS_BIT: u32 = 1 << 2; // PB2

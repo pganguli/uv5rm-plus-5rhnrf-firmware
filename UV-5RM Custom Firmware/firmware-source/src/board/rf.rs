@@ -1,3 +1,5 @@
+//! FD6818 three-wire bus pins (LE PC13, SCK PA2, SDA PA3) and the audio amplifier enable (PB7).
+
 use at32f421_pac as pac;
 
 const LE_BIT: u32 = 1 << 13; // PC13

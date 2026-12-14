@@ -1,3 +1,5 @@
+//! Screen clear at boot.
+
 use super::{SCREEN_H, SCREEN_W};
 use embedded_graphics::draw_target::DrawTarget;
 use embedded_graphics::pixelcolor::Rgb565;

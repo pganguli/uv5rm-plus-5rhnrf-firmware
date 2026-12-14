@@ -1,3 +1,5 @@
+//! Device-level wrappers built on the drivers: radio, storage, keypad, display, FM radio, flashlight.
+
 pub mod display;
 pub mod flashlight;
 pub mod fm_radio;

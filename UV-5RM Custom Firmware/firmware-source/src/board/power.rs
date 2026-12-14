@@ -1,3 +1,5 @@
+//! Power self-latch (PF6) and power key input (PB0).
+
 use at32f421_pac as pac;
 
 const POWER_LATCH_BIT: u32 = 1 << 6; // PF6

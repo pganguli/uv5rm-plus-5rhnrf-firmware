@@ -1,3 +1,5 @@
+//! Busy-wait delays (ms/us) on the SysTick timer.
+
 use cortex_m::peripheral::syst::SystClkSource;
 use cortex_m::peripheral::SYST;
 

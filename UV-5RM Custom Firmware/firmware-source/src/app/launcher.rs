@@ -1,3 +1,5 @@
+//! App-menu entries: the overlay apps installed in SPI-flash slots.
+
 use super::overlay;
 use super::App;
 

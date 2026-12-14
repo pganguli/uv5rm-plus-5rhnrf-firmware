@@ -1,3 +1,5 @@
+//! Channel-group 'modes' (Weather, Air, Repeaters, FRS, ...) selected with the Band key, plus custom ranges.
+
 use super::side_ops;
 use super::{
     digit_value, scan, App, ChVfoMode, Mode, MAX_CHANNEL_NUM,

@@ -1,3 +1,5 @@
+//! ST7735 160x128 LCD driver over SPI2, implementing embedded-graphics `DrawTarget`.
+
 use crate::board;
 use crate::hal::delay;
 use at32f421_pac as pac;

@@ -1,3 +1,5 @@
+//! Scan screen.
+
 use super::standby::draw_big_freq;
 use super::{theme, TextBuf, SCREEN_H, SCREEN_W};
 use crate::app;

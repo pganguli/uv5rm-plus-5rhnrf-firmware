@@ -1,3 +1,5 @@
+//! RDA5807 FM receiver clock pin (PC15); data is shared with the FD6818 on PA3.
+
 use at32f421_pac as pac;
 
 const RDA_SCL_BIT: u32 = 1 << 15; // PC15

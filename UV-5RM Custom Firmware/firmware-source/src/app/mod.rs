@@ -1,3 +1,5 @@
+//! Radio application state (`App`): modes, the two sides (A/B), settings, and wiring of the topic submodules below.
+
 mod convert;
 mod input;
 mod keyfn;

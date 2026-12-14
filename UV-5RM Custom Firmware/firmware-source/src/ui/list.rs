@@ -1,3 +1,5 @@
+//! Generic scrolling list widget (`ListSource`) used by menus and apps.
+
 use core::fmt::Write as _;
 use embedded_graphics::mono_font::{ascii::FONT_6X10, MonoFont, MonoTextStyle};
 use embedded_graphics::pixelcolor::Rgb565;

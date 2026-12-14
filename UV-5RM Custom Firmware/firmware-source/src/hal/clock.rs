@@ -1,3 +1,5 @@
+//! System clock setup: 16 MHz crystal, PLL to 104 MHz, as stock; internal-oscillator fallback.
+
 use at32f421_pac as pac;
 
 /// Stock 5RH NRF v0.14 runs at 104 MHz from the 16 MHz crystal (HEXT/2 x 13).

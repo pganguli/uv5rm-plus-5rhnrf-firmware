@@ -1,3 +1,5 @@
+//! Flashlight LED pin (PF7).
+
 use at32f421_pac as pac;
 
 const FLASHLIGHT_BIT: u32 = 1 << 7; // PF7

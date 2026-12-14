@@ -1,3 +1,5 @@
+//! Standard CTCSS and DCS tone tables and lookups used by settings and channel editing.
+
 /// Standard CTCSS tones, tenths of Hz (67.0Hz..254.1Hz), for RXCTS/TXCTS to
 /// step through. Index `usize::MAX` (via `Option::None`) means "off".
 pub const CTCSS_TABLE: [u16; 50] = [

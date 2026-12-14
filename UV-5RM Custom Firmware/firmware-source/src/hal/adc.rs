@@ -1,3 +1,5 @@
+//! ADC: calibration and single conversions (battery voltage, mic level for VOX).
+
 use at32f421_pac as pac;
 
 const SAMPLE_TIME_SLOW: u8 = 0b110;

@@ -1,3 +1,5 @@
+//! `Radio`: the RF front end as the app sees it (channel config, band limits, power, tones), built on the FD6818 driver.
+
 
 use crate::board;
 use crate::drivers::fd6818b::{AfOutState, Fd6818};

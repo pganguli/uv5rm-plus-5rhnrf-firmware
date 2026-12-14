@@ -1,3 +1,5 @@
+//! PTT handling: TX permission checks (TX inhibit, calibration, band), ANI/DTMF on key-up, time-out timer.
+
 use cortex_m::peripheral::SYST;
 
 use crate::device::radio::Power;

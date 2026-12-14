@@ -1,3 +1,5 @@
+//! Key event dispatch per mode: standby, app menu, scan, mode menu, DTMF dialling, repeater-tone key.
+
 use super::keyfn;
 use super::launcher;
 use super::modes;

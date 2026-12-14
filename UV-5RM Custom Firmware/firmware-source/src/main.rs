@@ -1,3 +1,5 @@
+//! Firmware entry point: chip and peripheral bring-up, calibration load, then the main loop (keys, PTT, polling, screen redraws, CPS sessions).
+
 #![no_std]
 #![no_main]
 
