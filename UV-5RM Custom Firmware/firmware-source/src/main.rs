@@ -335,48 +335,8 @@ fn main() -> ! {
     );
     app.init_battery_samples();
 
-    {
-        let boot_mode = app.settings().boot_display_mode;
-        #[cfg(feature = "ar5rm-nrf")]
-        let boot_mode = if app.storage_mut().norflash.user_data_ready() {
-            boot_mode
-        } else {
-            0
-        };
-        match boot_mode {
-            1 | 2 => ui::draw_boot_logo(&mut display, &mut app),
-            _ => {}
-        }
-        backlight.on();
-        if boot_mode != 0 {
-            if app.settings().boot_sound_enabled {
-                let tune = app.settings().boot_tune;
-                app.radio_mut().play_boot_tune(&mut cp.SYST, &tune, |_| {
-                    board::read_power_key(&dp.gpiob)
-                });
-            }
-
-            #[cfg(feature = "ar5rm-nrf")]
-            if !app.settings().boot_sound_enabled {
-                delay_ms(650);
-            }
-            #[cfg(not(feature = "ar5rm-nrf"))]
-            {
-                let mut remaining_ms: u32 = 1000;
-                while remaining_ms > 0 {
-                    check_power_off(
-                        &dp.gpiob,
-                        &dp.gpiof,
-                        &mut serial,
-                        &mut app,
-                        &mut cp.SYST,
-                    );
-                    delay_ms(30);
-                    remaining_ms = remaining_ms.saturating_sub(30);
-                }
-            }
-        }
-    }
+    // Boot logo and startup tune removed to save flash.
+    backlight.on();
 
     let mut ui_state = ui::UiState::new();
 
