@@ -11,9 +11,13 @@
 set -euo pipefail
 NRF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(dirname "$NRF")"
+# Default: pinned nightly, which can rebuild `core` for size (-Zbuild-std) and use
+# the immediate-abort panic strategy (~3.5 KB smaller). NRF_STABLE=1 uses the pinned
+# stable toolchain with the same profile instead.
+SHELL_ATTR="nightly"; [ -n "${NRF_STABLE:-}" ] && SHELL_ATTR="default"
 if [ -z "${IN_NRF_DEVSHELL:-}" ]; then
   # The dev shell breaks if started from a path containing spaces, so start it from REPO.
-  cd "$REPO" && exec nix develop "path:$NRF" -c "$NRF/build.sh" "$@"
+  cd "$REPO" && exec nix develop "path:$NRF#$SHELL_ATTR" -c "$NRF/build.sh" "$@"
 fi
 
 FEATURES="ar5rm-nrf-bench-full-power"
@@ -24,7 +28,15 @@ ELF="$TARGET/thumbv7em-none-eabi/release/bf5rh-fw"
 mkdir -p "$OUT"
 rm -f "$ELF" "$OUT/fw.bin" "$OUT/fw.BF"
 
-export RUSTFLAGS="-C link-arg=-Tlink.x -C link-arg=--icf=all -C llvm-args=-enable-machine-outliner=always"
+# Size flags: whole-program machine outliner (2 rounds) and identical-code folding.
+# Cargo.toml's release profile adds opt-level="z", fat LTO and one codegen unit.
+RUSTFLAGS="-C link-arg=-Tlink.x -C link-arg=--icf=all"
+RUSTFLAGS+=" -C llvm-args=-enable-machine-outliner=always -C llvm-args=-machine-outliner-reruns=2"
+if [ -z "${NRF_STABLE:-}" ]; then
+  RUSTFLAGS+=" -Zunstable-options -Cpanic=immediate-abort"
+  export CARGO_UNSTABLE_BUILD_STD=core
+fi
+export RUSTFLAGS
 (cd "$SRC" && cargo build --release --manifest-path firmware-source/Cargo.toml \
    --config firmware-source/.cargo/config.toml --target-dir "$TARGET" --features "$FEATURES")
 python3 -I "$SRC/source-changes/elf2bin.py" "$ELF" "$OUT/fw.bin" | grep -E "image|wrote"
