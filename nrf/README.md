@@ -60,7 +60,10 @@ NRF_STABLE=1 nrf/build.sh                      # same, with the stable toolchain
 The default build uses the nightly toolchain pinned in `flake.nix` (2026-12-13) with
 `-Zbuild-std=core` and `-Cpanic=immediate-abort`; `NRF_STABLE=1` uses pinned stable
 Rust 1.100.1 (about 3.5 KB larger). Both use `opt-level="z"`, fat LTO, one codegen unit,
-the machine outliner (2 rounds) and identical-code folding. Builds reproduce
+the machine outliner and identical-code folding. Don't add `-machine-outliner-reruns`:
+it miscompiled this firmware (an outlined helper returned through an unset register and
+the radio froze while drawing the battery icon). `build.sh` runs
+`tools/check_outliner.py` after every build and refuses images with that pattern. Builds reproduce
 byte-for-byte for a given commit and toolchain.
 
 A panic (firmware bug) stops the radio either way: immediate-abort traps to the fault
@@ -99,6 +102,7 @@ are responsible for staying in bands you are licensed for.
 |---|---|
 | `tools/spi_dump.py` | Read-only 2 MB SPI flash dump via the firmware's raw-read command |
 | `tools/equiv_check.py` | Show two builds are functionally equivalent (same functions and code modulo addresses) |
+| `tools/check_outliner.py` | Rejects images where an outlined helper calls out without saving its return address |
 | `tools/move_check.py` | Proves a refactor only moved items (same text, other files), for code moves the binary check can't judge |
 | `tools/verify_refactor.sh` | Builds a base commit and the working tree without outliner/ICF and runs `equiv_check.py` |
 | `tools/split_impl.py`, `tools/split_free.py` | Split a type's `impl` / a module's functions into topic files (`tools/splits/*.json`) |

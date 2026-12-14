@@ -28,10 +28,13 @@ ELF="$TARGET/thumbv7em-none-eabi/release/bf5rh-fw"
 mkdir -p "$OUT"
 rm -f "$ELF" "$OUT/fw.bin" "$OUT/fw.BF"
 
-# Size flags: whole-program machine outliner (2 rounds) and identical-code folding.
-# Cargo.toml's release profile adds opt-level="z", fat LTO and one codegen unit.
+# Size flags: whole-program machine outliner and identical-code folding. Cargo.toml's
+# release profile adds opt-level="z", fat LTO and one codegen unit.
+# Do NOT add -machine-outliner-reruns: it miscompiled this firmware (helpers that
+# return through an unset register; the radio froze). tools/check_outliner.py below
+# rejects that pattern.
 RUSTFLAGS="-C link-arg=-Tlink.x -C link-arg=--icf=all"
-RUSTFLAGS+=" -C llvm-args=-enable-machine-outliner=always -C llvm-args=-machine-outliner-reruns=2"
+RUSTFLAGS+=" -C llvm-args=-enable-machine-outliner=always"
 if [ -z "${NRF_STABLE:-}" ]; then
   RUSTFLAGS+=" -Zunstable-options -Cpanic=immediate-abort"
   export CARGO_UNSTABLE_BUILD_STD=core
@@ -41,6 +44,8 @@ export RUSTFLAGS
    --config firmware-source/.cargo/config.toml --target-dir "$TARGET" --features "$FEATURES")
 python3 -I "$SRC/source-changes/elf2bin.py" "$ELF" "$OUT/fw.bin" | grep -E "image|wrote"
 cp "$ELF" "$OUT/fw.elf"
+python3 -I "$NRF/tools/check_outliner.py" nm "$OUT/fw.elf" "$OUT/fw.bin" || {
+  rm -f "$OUT/fw.bin"; echo "refusing to produce an image with unsafe outlined code"; exit 1; }
 
 if [ $# -ge 1 ]; then
   python3 -I "$SRC/source-changes/wrap_bf.py" "$OUT/fw.bin" "$OUT/fw.BF" "$1" | tail -1
