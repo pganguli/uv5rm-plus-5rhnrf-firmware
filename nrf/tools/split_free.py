@@ -74,9 +74,9 @@ if missing:
 moved = {g: [] for g in groups}
 rest = s
 for a, e, name in sorted(spans, reverse=True):
-    item = widen(s[a:e])
     # the item now lives one module deeper: relative `super::` paths need one more hop
-    item = re.sub(r"(?<![A-Za-z_:])super::", "super::super::", item)
+    # (before widen(), so the visibility it adds isn't rewritten too)
+    item = widen(re.sub(r"(?<![A-Za-z_:])super::", "super::super::", s[a:e]))
     moved[owner[name]].insert(0, item.rstrip() + "\n")
     rest = rest[:a] + rest[e:]
 rest = re.sub(r"\n{3,}", "\n\n", rest)
