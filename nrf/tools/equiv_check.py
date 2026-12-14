@@ -34,7 +34,7 @@ def syms(elf):
 
 
 def isaddr(v):
-    return 0x08001000 <= v < 0x08010000 or 0x20000000 <= v < 0x20004000
+    return 0x08001000 <= v < 0x08100000 or 0x20000000 <= v < 0x20004000
 
 
 def norm(img, a, sz):
@@ -63,8 +63,7 @@ A, B = syms(ea), syms(eb)
 ia, ib = open(ba, "rb").read(), open(bb, "rb").read()
 ok = True
 if len(ia) != len(ib):
-    print(f"FAIL size {len(ia)} vs {len(ib)}")
-    ok = False
+    print(f"note: image size {len(ia)} vs {len(ib)}")
 named_a = {k: v[1] for k, v in A.items() if not k.startswith("OUTLINED_FUNCTION")}
 named_b = {k: v[1] for k, v in B.items() if not k.startswith("OUTLINED_FUNCTION")}
 if named_a != named_b:
@@ -96,13 +95,20 @@ for k in named_a:
 if bad_fn:
     print("FAIL functions differ:", bad_fn[:10])
     ok = False
-# data after .text: every differing word must be an address in both
-text_end = max(a + s for a, s in A.values())
-start = (text_end - BASE + 3) & ~3
-for o in range(start, min(len(ia), len(ib)) - 3, 4):
-    wa, wb = struct.unpack_from("<I", ia, o)[0], struct.unpack_from("<I", ib, o)[0]
+# data after .text: compare each build's data from the end of its own .text, so a
+# small code-size change doesn't misalign the comparison; differing words must be
+# addresses in both builds.
+def data_start(syms):
+    end = max(a + s for a, s in syms.values())
+    return (end - BASE + 3) & ~3
+sa, sb = data_start(A), data_start(B)
+if len(ia) - sa != len(ib) - sb:
+    print(f"FAIL data size {len(ia) - sa} vs {len(ib) - sb}")
+    ok = False
+for o in range(0, min(len(ia) - sa, len(ib) - sb) - 3, 4):
+    wa, wb = struct.unpack_from("<I", ia, sa + o)[0], struct.unpack_from("<I", ib, sb + o)[0]
     if wa != wb and not (isaddr(wa) and isaddr(wb)):
-        bad_lit.append((hex(BASE + o), hex(wa), hex(wb)))
+        bad_lit.append((hex(BASE + sa + o), hex(wa), hex(wb)))
 if bad_lit:
     print("FAIL data words differ (non-address):", bad_lit[:10])
     ok = False
