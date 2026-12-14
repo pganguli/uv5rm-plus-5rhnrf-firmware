@@ -9,3 +9,7 @@ radio_apps.txt
 target/
 __pycache__/
 *.pyc
+
+# nrf/ build outputs
+target/
+nrf/out/
