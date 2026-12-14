@@ -1,0 +1,17 @@
+{
+  "txrx": {"doc": "RX/TX state transitions, PTT, PA calibration and speaker routing.",
+           "methods": ["rf_off", "park_for_fm", "set_speaker", "apply_pa_calibration", "set_tx_allowed",
+                       "poll_ptt", "ptt_asserted", "enter_rx", "retune_rx", "enter_tx", "end_tx", "rf_sleep",
+                       "stop_for_app", "app_af_out"]},
+  "tones": {"doc": "Beeps, cues, roger/MDC1200 tones, repeater tone, sidetone, DTMF and ANI.",
+            "methods": ["play_beep", "play_cue", "play_roger_tone", "play_boot_tune", "play_mdc1200_tone",
+                        "play_tone_sequence", "rtone_on", "rtone_off", "sidetone_on", "sidetone_off",
+                        "send_dtmf_digits", "send_ani"]},
+  "squelch": {"doc": "Squelch, monitor, RSSI/AGC, RF gain and the mic / battery ADC reads.",
+              "methods": ["toggle_monitor", "set_monitor", "is_monitor", "rssi_open", "chip_squelch_open",
+                          "poll_squelch", "rssi", "set_agc_fix", "audio_is_open", "read_rf_gains",
+                          "adjust_rf_gain", "read_mic_level", "read_battery_raw"]},
+  "scan": {"doc": "Search / frequency-scan / tone-scan helpers.",
+           "methods": ["tune_search_candidate", "freq_scan_enable", "freq_scan_disable", "check_freq_scan",
+                       "set_subaudio_scan_filter", "detect_subaudio_raw", "correct_measured_freq_word"]}
+}

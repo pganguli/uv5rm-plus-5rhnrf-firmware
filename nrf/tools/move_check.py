@@ -17,14 +17,14 @@ import pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from prune_nrf_cfg import node_end, skip_ws  # noqa: E402
 
-ITEM = re.compile(r"^(\s*)(pub(\([a-z]+\))? )?((const |unsafe )?fn|const|static|struct|enum|type|trait|impl|mod|use)\b", re.M)
+ITEM = re.compile(r"^(\s*)(pub(\([^)]*\))? )?((const |unsafe )?fn|const|static|struct|enum|type|trait|impl|mod|use)\b", re.M)
 PRE = re.compile(r"^\s*(///|//!|//|#\[|#!\[)")
 
 
 def norm(t):
     t = re.sub(r"//![^\n]*", "", t)          # module docs are new headers, ignore
     t = re.sub(r"#!\[[^\]]*\]", "", t)       # inner attributes added by the split
-    t = re.sub(r"\bpub\((super|crate)\) ", "", t)
+    t = re.sub(r"\bpub\((super|crate|in [a-z_:]+)\) ", "", t)
     return " ".join(t.split())
 
 
