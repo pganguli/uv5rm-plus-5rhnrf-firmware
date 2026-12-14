@@ -277,6 +277,20 @@ impl<'a> Storage<'a> {
 
 
 
+    /// ANI machine ID (first three digits of the stored ANI code) and separator
+    /// index, from the stock DTMF/ANI block. Bytes that aren't DTMF symbols
+    /// (e.g. the 0xFF padding of a short code) read as digit 0.
+    pub fn read_ani(&mut self) -> ([u8; 3], u8) {
+        let mut buf = [0u8; 10];
+        self.norflash.read_bytes(addr::DTMFINFOR_ADDR, &mut buf);
+        let digit = |b: u8| if b <= 15 { b } else { 0 };
+        let c = addr::ANI_CODE_OFFSET as usize;
+        (
+            [digit(buf[c]), digit(buf[c + 1]), digit(buf[c + 2])],
+            buf[addr::ANI_SEPARATOR_OFFSET as usize],
+        )
+    }
+
     pub fn read_raw(&mut self, addr: u32, buf: &mut [u8]) {
         self.norflash.read_bytes(addr, buf);
     }

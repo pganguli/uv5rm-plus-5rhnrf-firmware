@@ -87,4 +87,6 @@ are responsible for staying in bands you are licensed for.
 ## Known gaps vs stock
 
 DTMF decoding, CHIRP support, frequency copy, alarm, NOAA alerts, volume for the FM
-broadcast app, and the ANI / PTT-ID machine ID (always 000; not loaded from storage). TX power and spectrum have not been measured.
+broadcast app, and stock PTT-ID timing (the ANI machine ID and separator are read from
+the stored DTMF settings, but sending follows this firmware's ANI setting rather than the
+stock BOT/EOT "when to send" field). TX power and spectrum have not been measured.

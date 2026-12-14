@@ -306,10 +306,9 @@ fn main() -> ! {
         modulation: Modulation::Fm,
     };
 
-    // FIXME: the ANI / PTT-ID machine ID and separator are not loaded from the
-    // radio's stored DTMF settings, so ANI always sends ID 000 (stock sends the
-    // configured ID).
-    let ani = AniConfig::from_raw([0, 0, 0], 0);
+    // ANI / PTT-ID machine ID and separator from the stored DTMF settings.
+    let (ani_id, ani_separator) = storage.read_ani();
+    let ani = AniConfig::from_raw(ani_id, ani_separator);
     let radio = Radio::new(rfic, &dp.gpioa, &dp.gpiob, &dp.adc, cfg, ani);
 
     board::init_rda5807_scl_pin(&dp.gpioc);

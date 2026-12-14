@@ -41,6 +41,11 @@ pub mod addr {
     pub const RADIO_IMFOS_ADDR: u32 = 0x9000;
 
     pub const DTMFINFOR_ADDR: u32 = 0xA000;
+    /// Stock DTMF/ANI block at DTMFINFOR_ADDR (CHIRP `ani_obj`): code[5] (DTMF
+    /// digits 0-15, 0xFF = unused), +6 bits 0-1 when-to-send (off/BOT/EOT/both),
+    /// +7/+8 DTMF on/off time, +9 separator code (0-5 = A,B,C,D,*,#), +10 group call.
+    pub const ANI_CODE_OFFSET: u32 = 0;
+    pub const ANI_SEPARATOR_OFFSET: u32 = 9;
     pub const DTMF_CODE_ADDR: u32 = 0xA020;
     pub const CONTACT_SIZE: u32 = 16;
     pub const CONTACT_COUNT: usize = 20;
